@@ -63,9 +63,20 @@ $("lock").addEventListener("click",()=>{
 function renderRank(){
   const left = st.pool.filter(n=>!st.picks.includes(n));
   $("pool").innerHTML = left.length ? "" : `<span class="pool-empty">All placed. Ready to reveal.</span>`;
-  left.forEach(n=>{ const b=document.createElement("button"); b.className="chip"; b.innerHTML=icon(n)+n;
+  left.forEach(n=>{ const b=document.createElement("div"); b.className="chip"; b.innerHTML=icon(n)+n;
+    b.setAttribute("role","button");
+    b.setAttribute("tabindex","0");
     b.setAttribute("aria-label",`Place ${n} at number ${st.picks.length+1}`);
-    b.onclick=()=>{ st.picks.push(n); renderRank(); const nx=$("pool").querySelector("button"); if(nx) nx.focus(); else $("submit").focus(); };
+    b.draggable=true;
+    b.addEventListener("dragstart",e=>{
+      e.dataTransfer.setData("text/plain",JSON.stringify({name:n,source:"pool"}));
+      e.dataTransfer.effectAllowed="copy";
+      b.classList.add("dragging");
+    });
+    b.addEventListener("dragend",()=>b.classList.remove("dragging"));
+    const place=()=>{ st.picks.push(n); renderRank(); const nx=$("pool").querySelector(".chip"); if(nx) nx.focus(); else $("submit").focus(); };
+    b.addEventListener("click",place);
+    b.addEventListener("keydown",e=>{ if(e.key==="Enter" || e.key===" "){ e.preventDefault(); place(); } });
     $("pool").appendChild(b); });
   $("slots").innerHTML="";
   DATA.forEach((_,i)=>{
@@ -73,18 +84,48 @@ function renderRank(){
     const n=st.picks[i];
     li.innerHTML=`<span class="num">${i+1}</span>`;
     if(n){ const d=document.createElement("div"); d.className="filled";
-      const last = i===st.picks.length-1;
-      d.innerHTML=`<span class="nm">${icon(n)}${n}</span><span class="ctrls"><button class="ctrl" data-a="up" ${i===0?"disabled":""} aria-label="Move ${n} up">Up</button><button class="ctrl" data-a="down" ${last?"disabled":""} aria-label="Move ${n} down">Down</button><button class="ctrl" data-a="rm" aria-label="Remove ${n}">Remove</button></span>`;
-      d.querySelectorAll(".ctrl").forEach(btn=>btn.onclick=()=>{
-        const a=btn.dataset.a; let j=i;
-        if(a==="up"){ [st.picks[i-1],st.picks[i]]=[st.picks[i],st.picks[i-1]]; j=i-1; }
-        else if(a==="down"){ [st.picks[i+1],st.picks[i]]=[st.picks[i],st.picks[i+1]]; j=i+1; }
-        else { st.picks.splice(i,1); }
-        renderRank();
-        if(a!=="rm"){ const row=$("slots").children[j]; const t=row.querySelector(`.ctrl[data-a="${a}"]:not([disabled])`)||row.querySelector(".ctrl:not([disabled])"); if(t) t.focus(); }
+      d.draggable=true;
+      d.innerHTML=`<span class="nm">${icon(n)}${n}</span><span class="drag-hint">Drag to move</span>`;
+      d.setAttribute("role","button");
+      d.setAttribute("aria-label",`Ranked ${n} at number ${i+1}. Drag to move.`);
+      d.addEventListener("dragstart",e=>{
+        e.dataTransfer.setData("text/plain",JSON.stringify({name:n,source:"rank",index:i}));
+        e.dataTransfer.effectAllowed="move";
+        d.classList.add("dragging");
       });
-      li.appendChild(d); }
-    else { const d=document.createElement("div"); d.className="fill"; d.textContent=i===st.picks.length?"Next pick goes here":""; li.appendChild(d); }
+      d.addEventListener("dragend",()=>d.classList.remove("dragging"));
+      li.appendChild(d);
+    }
+    else {
+      const d=document.createElement("div"); d.className="fill"; d.textContent=i===st.picks.length?"Drop a food here":"";
+      li.appendChild(d);
+    }
+    li.addEventListener("dragover",e=>{
+      e.preventDefault();
+      e.dataTransfer.dropEffect="move";
+      li.classList.add("drag-over");
+    });
+    li.addEventListener("dragleave",e=>{
+      if(!li.contains(e.relatedTarget)) li.classList.remove("drag-over");
+    });
+    li.addEventListener("drop",e=>{
+      e.preventDefault();
+      li.classList.remove("drag-over");
+      let payload;
+      try { payload=JSON.parse(e.dataTransfer.getData("text/plain")); } catch { return; }
+      if(!payload || !payload.name) return;
+      if(payload.source==="pool"){
+        const target=Math.min(i,st.picks.length);
+        st.picks.splice(target,0,payload.name);
+      } else if(payload.source==="rank" && Number.isInteger(payload.index) && payload.index!==i){
+        if(i<st.picks.length) [st.picks[payload.index],st.picks[i]]=[st.picks[i],st.picks[payload.index]];
+        else {
+          const [moved]=st.picks.splice(payload.index,1);
+          st.picks.push(moved);
+        }
+      } else return;
+      renderRank();
+    });
     $("slots").appendChild(li);
   });
   $("submit").disabled = st.picks.length!==DATA.length;
@@ -123,6 +164,7 @@ function reveal(){
   drawSlope(diffs);
   $("w2").value = Math.round((1-st.w)*100); renderLive();
 }
+
 
 function drawSlope(diffs){
   const rowH=42, top=36, H=top+DATA.length*rowH, W=600, xL=230, xR=370;

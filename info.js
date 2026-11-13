@@ -1,4 +1,4 @@
-const sections = [...document.querySelectorAll(".protein-section")];
+const sections = [...document.querySelectorAll(".protein-dropdown")];
 const progressButtons = [...document.querySelectorAll(".progress-track button")];
 const PROTEINS = ["Beef", "Cheese", "Pork", "Chicken", "Eggs", "Tofu", "Peas", "Nuts"];
 const saved = JSON.parse(localStorage.getItem("proteinProfile") || "{}");
@@ -12,27 +12,25 @@ const profile = {
 };
 const choiceDeltas = {yes:5, already:0, no:-5};
 
-function setCurrent(id) {
+function renderProgress() {
   progressButtons.forEach(button => {
-    button.setAttribute("aria-current", String(button.dataset.target === id));
+    const protein = document.getElementById(button.dataset.target).dataset.protein;
+    const complete = Boolean(profile.choices[protein]);
+    button.setAttribute("aria-current", String(complete));
+    button.setAttribute("aria-label", `${protein}${complete ? " completed" : ""}`);
+  });
+  sections.forEach(section => {
+    section.querySelector(".protein-status").textContent = profile.choices[section.dataset.protein] ? "Complete" : "";
   });
 }
 
 progressButtons.forEach(button => {
   button.addEventListener("click", () => {
-    document.getElementById(button.dataset.target).scrollIntoView({ behavior: "smooth" });
+    const dropdown = document.getElementById(button.dataset.target);
+    dropdown.open = true;
+    dropdown.querySelector("summary").focus();
   });
 });
-
-const observer = new IntersectionObserver(entries => {
-  const visible = entries
-    .filter(entry => entry.isIntersecting)
-    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-  if (visible) setCurrent(visible.target.id);
-}, { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.5, 0.9] });
-
-sections.forEach(section => observer.observe(section));
-setCurrent(sections[0].id);
 
 function saveProfile() {
   localStorage.setItem("proteinProfile", JSON.stringify({
@@ -64,7 +62,7 @@ function scoreSummary() {
 }
 
 document.querySelectorAll(".choice").forEach(choice => {
-  const section = choice.closest(".protein-section");
+  const section = choice.closest(".protein-dropdown");
   const name = section.dataset.protein;
   choice.querySelectorAll("[data-choice]").forEach(button => {
     button.addEventListener("click", () => {
@@ -77,6 +75,7 @@ document.querySelectorAll(".choice").forEach(choice => {
       });
       saveProfile();
       renderReview();
+      renderProgress();
     });
   });
   const savedChoice = profile.choices[name];
@@ -86,3 +85,4 @@ document.querySelectorAll(".choice").forEach(choice => {
 });
 
 renderReview();
+renderProgress();

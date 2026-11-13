@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="intro-page">
+<button class="ghost theme-toggle" id="themeToggle" type="button">Swap to light mode</button>
 <main class="intro">
   <p class="step">Food, protein, and our planet</p>
   <h1>Let's learn about protein and our planet.</h1>
@@ -19,5 +20,13 @@
     <a class="ghost button-link" href="protein-information.html">Skip game</a>
   </div>
 </main>
+<script>
+  const themeToggle = document.getElementById("themeToggle");
+  themeToggle.addEventListener("click",()=>{
+    const light = document.documentElement.dataset.theme !== "light";
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    themeToggle.textContent = light ? "Swap to dark mode" : "Swap to light mode";
+  });
+</script>
 </body>
 </html>

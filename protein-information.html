@@ -46,6 +46,7 @@
       <span>Legumes</span>
       <span>Nuts</span>
     </div>
+
   </nav>
 
   <section class="sim-overview" id="simulation-overview"
@@ -96,25 +97,10 @@
     </div>
 
     <h3>Current protein mix</h3>
-    <div class="sim-mix" id="sim-mix"></div>
-
-    <div class="sim-actions">
-      <button type="button" class="ghost" id="sim-reset">
-        Reset all sliders
-      </button>
-    </div>
-
-    <p class="sim-note">
-      Illustrative scenario, not a dietary recommendation.
-      Emissions are estimated from category-level averages and protein
-      quantities, not individual food production practices.
-      See the method note below.
-    </p>
-  </section>
-
-  <section class="protein-section" id="beef" data-protein="Beef">
-    <h2>Beef</h2>
-    <p class="protein-description">
+    <div class="sim-mix" id="sim-mix">
+    <details class="protein-dropdown" id="beef" data-protein="Beef">
+      <summary><span class="sim-mix-row"><span>Beef</span><span class="sim-mix-track"><span class="sim-mix-fill" id="sim-mix-fill-beef"></span></span><output id="sim-mix-value-beef">20 g</output></span><span class="protein-status" aria-hidden="true"></span></summary>
+      <div class="protein-content"><p class="protein-description">
       Although beef is a high quality, complete protein, it has one of the highest environmental footprints of any common food source. Cattle produce methane through digestion and require ample land for grazing and feed production. Additionally, waste management also contributes to the environmental impact of cattle. 
     </p>
 
@@ -166,11 +152,11 @@
       </div>
       <p class="choice-status" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="protein-section" id="cheese" data-protein="Cheese">
-    <h2>Dairy</h2>
-    <p class="protein-description">
+  </div>
+    </details>
+    <details class="protein-dropdown" id="cheese" data-protein="Cheese">
+      <summary><span class="sim-mix-row"><span>Dairy</span><span class="sim-mix-track"><span class="sim-mix-fill" id="sim-mix-fill-cheese"></span></span><output id="sim-mix-value-cheese">15 g</output></span><span class="protein-status" aria-hidden="true"></span></summary>
+      <div class="protein-content"><p class="protein-description">
       Dairy products provide complete protein and calcium with good digestibility. However, due to dairy product's origin (cows), dairy production contributes greatly to greenhouse gas emissions in the same ways as beef. 
     </p>
     <div class="sim-panel" data-sim-source="cheese">
@@ -221,11 +207,11 @@
       </div>
       <p class="choice-status" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="protein-section" id="pork" data-protein="Pork">
-    <h2>Pork</h2>
-    <p class="protein-description">
+  </div>
+    </details>
+    <details class="protein-dropdown" id="pork" data-protein="Pork">
+      <summary><span class="sim-mix-row"><span>Pork</span><span class="sim-mix-track"><span class="sim-mix-fill" id="sim-mix-fill-pork"></span></span><output id="sim-mix-value-pork">10 g</output></span><span class="protein-status" aria-hidden="true"></span></summary>
+      <div class="protein-content"><p class="protein-description">
       Pork is a complete protein, but feed production, manure management, and land and water use for pig raising contribute greatly to pork's environmental impact.
     </p>
 
@@ -277,11 +263,11 @@
       </div>
       <p class="choice-status" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="protein-section" id="chicken" data-protein="Chicken">
-    <h2>Chicken</h2>
-    <p class="protein-description">
+  </div>
+    </details>
+    <details class="protein-dropdown" id="chicken" data-protein="Chicken">
+      <summary><span class="sim-mix-row"><span>Chicken</span><span class="sim-mix-track"><span class="sim-mix-fill" id="sim-mix-fill-chicken"></span></span><output id="sim-mix-value-chicken">20 g</output></span><span class="protein-status" aria-hidden="true"></span></summary>
+      <div class="protein-content"><p class="protein-description">
       Alongside being a complete protein, chicken also provides B vitamins and selenium. Chicken production tends to have a lower environmental impact than beef and pork, but still requires feed, land, and waste management.
     </p>
     <div class="sim-panel" data-sim-source="chicken">
@@ -331,11 +317,11 @@
       </div>
       <p class="choice-status" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="protein-section" id="eggs" data-protein="Eggs">
-    <h2>Eggs</h2>
-    <p class="protein-description">
+  </div>
+    </details>
+    <details class="protein-dropdown" id="eggs" data-protein="Eggs">
+      <summary><span class="sim-mix-row"><span>Eggs</span><span class="sim-mix-track"><span class="sim-mix-fill" id="sim-mix-fill-eggs"></span></span><output id="sim-mix-value-eggs">10 g</output></span><span class="protein-status" aria-hidden="true"></span></summary>
+      <div class="protein-content"><p class="protein-description">
       Eggs are a complete protein with B vitamins, choline, and selenium. Eggs are a byproduct of chickens so the environmental impact is largely similar to that of chicken.
     </p>
     <div class="sim-panel" data-sim-source="eggs">
@@ -386,11 +372,11 @@
       </div>
       <p class="choice-status" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="protein-section" id="tofu" data-protein="Tofu">
-    <h2>Tofu</h2>
-    <p class="protein-description">
+  </div>
+    </details>
+    <details class="protein-dropdown" id="tofu" data-protein="Tofu">
+      <summary><span class="sim-mix-row"><span>Tofu</span><span class="sim-mix-track"><span class="sim-mix-fill" id="sim-mix-fill-tofu"></span></span><output id="sim-mix-value-tofu">10 g</output></span><span class="protein-status" aria-hidden="true"></span></summary>
+      <div class="protein-content"><p class="protein-description">
       Tofu (made of soybeans) is a high quality plant-based protein and contains all 9 essential amino acids as well as iron and fiber. Soy production requires land use, but not as much as is needed for feed production and animal grazing. This keeps the environmental impact relatively low.
     </p>
 
@@ -442,11 +428,11 @@
       </div>
       <p class="choice-status" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="protein-section" id="peas" data-protein="Peas">
-    <h2>Legumes</h2>
-    <p class="protein-description">
+  </div>
+    </details>
+    <details class="protein-dropdown" id="peas" data-protein="Peas">
+      <summary><span class="sim-mix-row"><span>Legumes</span><span class="sim-mix-track"><span class="sim-mix-fill" id="sim-mix-fill-peas"></span></span><output id="sim-mix-value-peas">10 g</output></span><span class="protein-status" aria-hidden="true"></span></summary>
+      <div class="protein-content"><p class="protein-description">
       Other legumes may be relatively low in some essential amino acids, but still provide fiber, complex carbohydrates, iron, and other essential nutrients. These protein sources tend to have very low greenhouse gas emissions compared to animal protein sources. Main considerations are land use and water use. 
     </p>
     <div class="sim-panel" data-sim-source="peas">
@@ -497,11 +483,11 @@
       </div>
       <p class="choice-status" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="protein-section" id="nuts" data-protein="Nuts">
-    <h2>Nuts</h2>
-    <p class="protein-description">
+  </div>
+    </details>
+    <details class="protein-dropdown" id="nuts" data-protein="Nuts">
+      <summary><span class="sim-mix-row"><span>Nuts</span><span class="sim-mix-track"><span class="sim-mix-fill" id="sim-mix-fill-nuts"></span></span><output id="sim-mix-value-nuts">5 g</output></span><span class="protein-status" aria-hidden="true"></span></summary>
+      <div class="protein-content"><p class="protein-description">
       Nuts are a protein source as well as a source of fiber, vitamin E, and magnesium. The quality of protein varies by nut type. Nuts tend to have far lower greenhouse gas emissions, but some varieties require substantial amounts of irrigation water.
     </p>
 
@@ -511,7 +497,7 @@
         <div class="sim-value">
           <strong id="sim-value-nuts">—</strong>
           <span>g protein/day</span>
-        </div>
+
       </div>
       <label for="sim-slider-nuts" class="small">
         Daily protein from nuts
@@ -553,6 +539,21 @@
       </div>
       <p class="choice-status" aria-live="polite"></p>
     </div>
+  </div>
+    </details>
+    </div>
+    <div class="sim-actions">
+      <button type="button" class="ghost" id="sim-reset">
+        Reset all sliders
+      </button>
+    </div>
+
+    <p class="sim-note">
+      Illustrative scenario, not a dietary recommendation.
+      Emissions are estimated from category-level averages and protein
+      quantities, not individual food production practices.
+      See the method note below.
+    </p>
   </section>
   <section class="review-section" id="review">
     <p class="step">Your profile</p>

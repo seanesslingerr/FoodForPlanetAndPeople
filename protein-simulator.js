@@ -20,7 +20,6 @@
   const values = Object.fromEntries(sources.map(s=>[s.id,s.base]));
   function update(){
     let total=0,protein=0;
-    const mix=$("sim-mix");mix.replaceChildren();
     sources.forEach(s=>{
       const grams=values[s.id],before=daily(s.base,s.factor),after=daily(grams,s.factor);
       total+=after;protein+=grams;
@@ -31,15 +30,11 @@
       const delta=$("sim-delta-"+s.id),diff=after-before;
       delta.textContent=Math.abs(diff)<0.000001?"No change from baseline":`${diff>0?"+":"−"}${fmt(Math.abs(diff))} kg CO₂e/day vs baseline`;
       delta.className="sim-delta"+(diff>0?" positive":diff<0?" negative":"");
-      const row=document.createElement("div");row.className="sim-mix-row";
-      const name=document.createElement("span");name.textContent=s.name;
-      const track=document.createElement("div");track.className="sim-mix-track";
-      const fill=document.createElement("span");fill.className="sim-mix-fill";
-      fill.style.width=(protein?0:0)+"%";track.append(fill);
-      const output=document.createElement("output");output.textContent=grams+" g";
-      row.append(name,track,output);mix.append(row);
+      $("sim-mix-value-"+s.id).textContent=grams+" g";
     });
-    [...mix.children].forEach((row,i)=>row.querySelector(".sim-mix-fill").style.width=(protein?values[sources[i].id]/protein*100:0)+"%");
+    sources.forEach(s=>{
+      $("sim-mix-fill-"+s.id).style.width=(protein?values[s.id]/protein*100:0)+"%";
+    });
     $("sim-baseline-emissions").textContent=fmt(baseline);
     $("sim-current-emissions").textContent=fmt(total);
     $("sim-total-protein").textContent=protein+" g";
