@@ -161,24 +161,16 @@ function reveal(){
     $("shockKicker").textContent=`Biggest surprise: you ranked ${worst.name} #${worst.you+1}. Our scoring puts it at #${worst.real+1}.`;
     $("shockFact").textContent=wd.fact;
   }
-  drawSlope(diffs);
+  drawSlope();
   $("w2").value = Math.round((1-st.w)*100); renderLive();
 }
 
 
-function drawSlope(diffs){
+function drawSlope(){
   const rowH=42, top=36, H=top+DATA.length*rowH, W=600, xL=230, xR=370;
   let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   s+=`<text class="hdr" x="${xL}" y="16" text-anchor="end">Your guess</text><text class="hdr" x="${xR}" y="16">Our scoring</text>`;
   const y=i=>top+i*rowH+rowH/2;
-  const cs=getComputedStyle(document.documentElement);
-  diffs.forEach(d=>{
-    const off=Math.abs(d.you-d.real);
-    const col = off===0 ? cs.getPropertyValue("--good").trim() : off===1 ? cs.getPropertyValue("--close").trim() : cs.getPropertyValue("--bad").trim();
-    const sw = 3;
-    s+=`<line x1="${xL+12}" y1="${y(d.you)}" x2="${xR-12}" y2="${y(d.real)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
-    s+=`<circle cx="${xL+12}" cy="${y(d.you)}" r="5" fill="${col}"/><circle cx="${xR-12}" cy="${y(d.real)}" r="5" fill="${col}"/>`;
-  });
   st.picks.forEach((n,i)=>{ s+=`<text class="rk" x="24" y="${y(i)+5}">${i+1}</text><text x="${xL-4}" y="${y(i)+5}" text-anchor="end">${n}</text>`; });
   ranked(st.w).forEach((x,i)=>{ s+=`<text x="${xR+4}" y="${y(i)+5}">${x.name}</text><text class="rk" x="${W-24}" y="${y(i)+5}" text-anchor="end">${i+1}</text>`; });
   s+=`</svg>`;

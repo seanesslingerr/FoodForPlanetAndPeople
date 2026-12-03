@@ -1,0 +1,123 @@
+#protein-slider-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+#protein-slider,
+#protein-slider * {
+    box-sizing: border-box;
+    font-family: "Press Start 2P", "Courier New", monospace;
+    image-rendering: pixelated;
+}
+
+#protein-slider {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: min(390px, calc(100% - 20px));
+    padding: 10px 12px;
+    color: #493720;
+    background: #f8f0cf;
+    border: 3px solid #493720;
+    box-shadow: 4px 4px #17130e;
+    line-height: 1.5;
+    pointer-events: auto;
+}
+
+#slider-title {
+    margin: 0 0 8px;
+    font-size: 8px;
+    line-height: 1.6;
+}
+
+.slider-controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 7px;
+    align-items: center;
+}
+
+.slider-end,
+#amount-value {
+    font-size: 7px;
+    white-space: nowrap;
+}
+
+#amount-value {
+    color: #477537;
+}
+
+#amount {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 12px;
+    margin: 0;
+    padding: 0;
+    border: 3px solid #493720;
+    border-radius: 0;
+    background: #c9b58a;
+    cursor: pointer;
+}
+
+#amount::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 22px;
+    border: 3px solid #493720;
+    border-radius: 0;
+    background: #8cb858;
+    box-shadow: 2px 2px #292318;
+}
+
+#amount::-moz-range-thumb {
+    width: 18px;
+    height: 22px;
+    border: 3px solid #493720;
+    border-radius: 0;
+    background: #8cb858;
+    box-shadow: 2px 2px #292318;
+}
+
+.slider-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+#emission-difference {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: #477537;
+    font-size: 7px;
+    line-height: 1.6;
+}
+
+#protein-slider #slider-submit {
+    display: block;
+    flex: none;
+    margin: 0;
+    padding: 7px 9px;
+    border: 3px solid #493720;
+    border-radius: 0;
+    background: #a4c66c;
+    box-shadow: 3px 3px #292318;
+    color: #493720;
+    font-size: 7px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#protein-slider #slider-submit:hover {
+    background: #c4e88c;
+}
+
+#protein-slider #slider-submit:focus-visible,
+#amount:focus-visible {
+    outline: 3px dashed #477537;
+    outline-offset: 4px;
+}

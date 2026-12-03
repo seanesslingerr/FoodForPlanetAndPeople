@@ -6,9 +6,9 @@
 <title>Rank the Protein: what's best for you and the planet?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Public+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<script src="theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<script src="../js/theme.js"></script>
 </head>
 <body>
 <main>
@@ -79,9 +79,8 @@
   </div>
 
   <div class="panel">
-    <h3>Your guess vs. our scoring</h3>
-    <p class="small">Lines connect where you put each protein to where our formula puts it, using the priorities you set. The steeper the line, the bigger the difference. This isn't the only right answer: a different formula, different weights, or extra measures like land and water use could change the order.</p>
-    <div class="legend"><span class="key" style="--k:var(--good)">Exactly right</span><span class="key" style="--k:var(--close)">Off by one spot</span><span class="key" style="--k:var(--bad)">Off by two or more</span></div>
+    <h3>Your guess and our scoring</h3>
+    <p class="small">Compare your ranking with the order produced by the priorities you set. This isn't the only right answer: a different formula, different weights, or extra measures like land and water use could change the order.</p>
     <div class="slopewrap"><svg id="slope" class="slope" role="img" aria-label="Comparison of your ranking and the actual ranking"></svg></div>
   </div>
 
@@ -110,6 +109,6 @@
 </section>
 
 </main>
-<script src="game.js?v=2"></script>
+<script src="../js/game.js?v=2"></script>
 </body>
 </html>

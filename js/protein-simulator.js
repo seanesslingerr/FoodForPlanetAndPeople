@@ -28,7 +28,7 @@
       $("sim-after-"+s.id).textContent=fmt(after)+" kg";
       $("sim-fill-"+s.id).style.width=Math.min(100,after/Math.max(before,after,0.001)*100)+"%";
       const delta=$("sim-delta-"+s.id),diff=after-before;
-      delta.textContent=Math.abs(diff)<0.000001?"No change from baseline":`${diff>0?"+":"−"}${fmt(Math.abs(diff))} kg CO₂e/day vs baseline`;
+      delta.textContent=Math.abs(diff)<0.000001?"No change vs. the average American":`${diff>0?"+":"−"}${fmt(Math.abs(diff))} kg CO₂e/day vs. the average American`;
       delta.className="sim-delta"+(diff>0?" positive":diff<0?" negative":"");
       $("sim-mix-value-"+s.id).textContent=grams+" g";
     });
