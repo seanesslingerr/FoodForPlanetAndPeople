@@ -24,7 +24,7 @@ function popupSlider(protein, max = 420) {
     overlay.id = "protein-slider-overlay";
     overlay.innerHTML = `
         <section id="protein-slider" role="dialog" aria-modal="false" aria-labelledby="slider-title">
-            <h2 id="slider-title">How much ${protein} do you eat in a week?</h2>
+            <h2 id="slider-title">How many grams of protein of ${protein} do you eat in a week?</h2>
             <div class="slider-controls">
                 <span class="slider-end">0 g</span>
                 <input id="amount" type="range" min="0" max="${max}" step="1" value="${initialValue}" aria-label="Grams of ${protein} eaten per week" aria-describedby="emission-difference">
