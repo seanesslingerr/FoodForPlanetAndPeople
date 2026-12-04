@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <base href="../">
+    <title>Beef from the farm to the table | Food for Planet and People</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="beef-timeline.css">
+    <script src="js/theme.js"></script>
+    <script src="js/character-selection.js"></script>
+</head>
+<body class="timeline-page">
+    <main class="timeline-content">
+        <header class="timeline-intro">
+            <h1>Follow the journey of beef</h1>
+            <p>Beef from the farm to the table.</p>
+        </header>
+        <div class="game-stage">
+            <div id="beef-timeline" role="region" tabindex="0" aria-label="Beef story">
+                <img id="place-back" class="timeline-image place" alt="" aria-hidden="true">
+                <img id="place-front" class="timeline-image place" alt="" aria-hidden="true">
+                <img id="place-end" class="timeline-image place" alt="" aria-hidden="true">
+                <img id="timeline-truck" class="timeline-image vehicle" alt="" aria-hidden="true">
+                <img id="timeline-cow" class="timeline-image" alt="" aria-hidden="true" hidden>
+                <img id="timeline-product" class="timeline-image" alt="" aria-hidden="true" hidden>
+                <div id="timeline-props" aria-hidden="true"></div>
+                <div id="timeline-character-frame">
+                    <img id="timeline-character" alt="">
+                </div>
+                <img id="timeline-dialogue" alt="">
+            </div>
+            <div id="timeline-ground" aria-hidden="true"></div>
+        </div>
+        <p id="timeline-status" class="visually-hidden" aria-live="polite"></p>
+        <div id="timeline-complete-actions" class="timeline-complete-actions">
+            <p id="timeline-completion-message" hidden>The beef journey is complete.</p>
+            <a href="html/resources.html">Explore Resources →</a>
+        </div>
+    </main>
+    <script src="js/beef-timeline.js"></script>
+</body>
+</html>

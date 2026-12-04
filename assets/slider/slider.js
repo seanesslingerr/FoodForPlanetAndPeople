@@ -103,10 +103,27 @@ function showCombinedProteinSliders(onScoreChange) {
     title.id = "combined-choice-title";
     title.textContent = "Try a different mix";
     const intro = document.createElement("p");
-    intro.textContent = "Adjust your weekly amounts and watch the world change.";
+    intro.textContent = "Adjust weekly amounts. Protein and emissions totals are per week.";
     heading.append(title, intro);
 
+    const summary = document.createElement("p");
+    summary.className = "combined-choice-summary";
+    summary.setAttribute("aria-live", "polite");
+    const updateSummary = () => {
+        const totals = Object.entries(proteinBaselines).reduce(
+            (sum, [protein, baseline]) => {
+                const amount = proteinChoices[protein] ?? 0;
+                sum.protein += amount;
+                sum.emissions += amount * baseline.kgPer100g / 100;
+                return sum;
+            },
+            {protein: 0, emissions: 0}
+        );
+        summary.textContent = `Protein: ${totals.protein} g | Emissions: ${totals.emissions.toFixed(2)} kg CO₂e`;
+    };
+
     header.appendChild(heading);
+    header.prepend(summary);
 
     const choices = document.createElement("div");
     choices.className = "combined-choice-list";
@@ -143,6 +160,7 @@ function showCombinedProteinSliders(onScoreChange) {
         input.addEventListener("input", () => {
             proteinChoices[protein] = Number(input.value);
             amount.textContent = input.value;
+            updateSummary();
             onScoreChange({...proteinChoices});
         });
 
@@ -150,8 +168,22 @@ function showCombinedProteinSliders(onScoreChange) {
     }
 
     panel.append(header, choices);
+    updateSummary();
     overlay.appendChild(panel);
     document.getElementById("game").appendChild(overlay);
     firstInput.focus();
     return overlay;
+}
+
+function cancelActiveProteinSlider() {
+    if (!activeSlider) {
+        return;
+    }
+
+    const {protein, input, overlay, returnFocus, resolve} = activeSlider;
+    proteinChoices[protein] = Number(input.value);
+    activeSlider = null;
+    overlay.remove();
+    returnFocus.focus();
+    resolve({amount: Number(input.value), deltaKg: 0});
 }

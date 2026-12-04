@@ -16,6 +16,15 @@
             margin: 0;
         }
 
+        .pixelgame-stage {
+            width: 750px;
+            margin: auto;
+        }
+
+        .pixelgame-stage + .game-action-links {
+            width: min(750px, 100vw);
+        }
+
         #game {
             position: relative;
             width: 750px;
@@ -70,16 +79,23 @@
 
 <body>
 
-    <div id="game" role="region" tabindex="0" aria-label="Story screen. Click or press Enter to continue.">
-        <img id="backdrop">
-        <img id="tree">
-        <img id="protein-item" alt="" aria-hidden="true">
-        <img id="protein-poof" alt="" aria-hidden="true">
-        <div id="character-frame">
-            <img id="character">
+    <div class="pixelgame-stage">
+        <div id="game" role="region" tabindex="0" aria-label="Story screen. Click or press Enter to continue.">
+            <img id="backdrop">
+            <img id="tree">
+            <img id="protein-item" alt="" aria-hidden="true">
+            <img id="protein-poof" alt="" aria-hidden="true">
+            <div id="character-frame">
+                <img id="character">
+            </div>
+            <img id="dialogue">
         </div>
-        <img id="dialogue">
     </div>
+    <nav class="game-action-links" aria-label="More game options">
+        <button id="skip-to-slider" type="button" class="journey-continue">Skip to slider</button>
+        <a href="html/beef-timeline.html" class="journey-continue">Next Story →</a>
+        <a href="html/resources.html" class="journey-continue">Explore Resources</a>
+    </nav>
 
     <script src="assets/slider/slider.js"></script>
     <script src="charactergame.js"></script>

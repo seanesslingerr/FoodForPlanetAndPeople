@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Let's learn about protein and our planet</title>
+<title>Food, protein, and our planet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="css/index.css">
 <script>
   if (localStorage.getItem("theme") !== "light" && localStorage.getItem("theme") !== "dark") {
     localStorage.setItem("theme", "light");
@@ -17,13 +18,74 @@
 </head>
 <body class="intro-page">
 <button class="ghost theme-toggle" id="themeToggle" type="button">Swap to light mode</button>
-<main class="intro">
-  <p class="step">Food, protein, and our planet</p>
-  <h1>Let's learn about protein and our planet.</h1>
-  <p class="lede">Explore how different protein sources balance nutrition and climate impact.</p>
+<div class="protein-decorations" aria-hidden="true">
+  <div class="protein-decoration-side protein-decoration-left">
+    <span class="protein-item" style="--float-delay:-.1s;--protein-scale:5.5"><img src="assets/protein-images/chicken.png" alt=""></span>
+    <span class="protein-item" style="--float-delay:-.7s;--protein-scale:1.875"><img src="assets/protein-images/tofu.png" alt=""></span>
+    <span class="protein-item" style="--float-delay:-.4s;--protein-scale:2.25"><img src="assets/protein-images/eggs.png" alt=""></span>
+    <span class="protein-item" style="--float-delay:-.9s;--protein-scale:2.6"><img src="assets/protein-images/milk.png" alt=""></span>
+  </div>
+  <div class="protein-decoration-side protein-decoration-right">
+    <span class="protein-item" style="--float-delay:-.5s;--protein-scale:3"><img src="assets/protein-images/cow/cow.png" alt=""></span>
+    <span class="protein-item" style="--float-delay:-.2s;--protein-scale:3"><img src="assets/protein-images/pig.png" alt=""></span>
+    <span class="protein-item" style="--float-delay:-.8s;--protein-scale:1.8"><img src="assets/protein-images/legumes.png" alt=""></span>
+    <span class="protein-item" style="--float-delay:-.3s;--protein-scale:2.125"><img src="assets/protein-images/nuts.png" alt=""></span>
+  </div>
+</div>
+<main class="intro home-intro">
+  <header class="home-intro-header">
+    <h1>Food, protein, and our planet</h1>
+    <p class="lede">Food is a big part of the climate picture, making up roughly a quarter to a third of the world's greenhouse gas emissions. Only about 6% of that comes from transport, so what you eat matters more than where it comes from. Research that compares foods on both health and environmental impact has also found that foods linked to better health tend to be easier on the planet. <strong class="home-story-note">We aim to make these connections clear through stories and games, helping people explore the evidence and see how everyday food choices affect health and the climate.</strong></p>
+  </header>
+
+  <section class="home-values" aria-label="Our mission, vision, and scope">
+    <details class="home-value">
+      <summary>
+        <span class="home-value-heading">
+          <span class="home-value-title">Our mission</span>
+          <span class="home-value-preview">Give people clear, accurate information about how food affects health and climate.</span>
+        </span>
+        <span class="home-value-arrow" aria-hidden="true">→</span>
+      </summary>
+      <div class="home-value-body">
+        <p>Our mission is to give people clear, accurate information about how the foods they eat affect both their health and the climate. Advice about food and the environment can be confusing and sometimes contradictory. We wanted to build something simpler: a place where you can see the real numbers side by side and decide for yourself. Our numbers come from published research and trusted data sources, and we link to them so you can check our work. We also want to show how small, realistic changes to everyday meals can lower emissions without giving up good nutrition. What you do with that information is up to you.</p>
+      </div>
+    </details>
+
+    <details class="home-value">
+      <summary>
+        <span class="home-value-heading">
+          <span class="home-value-title">Our vision</span>
+          <span class="home-value-preview">A food system where healthy, low-emission choices are easy to see and make.</span>
+        </span>
+        <span class="home-value-arrow" aria-hidden="true">→</span>
+      </summary>
+      <div class="home-value-body">
+        <p>Our vision is a food system where the healthy choice and the low-emission choice are easy to see and easy to make. We picture a future where people know roughly how their protein options compare, the same way most people already know which foods are high in sugar or fat. We also picture schools, dining halls and grocery stores making that information easy to find. When enough people make small, informed changes, those choices add up and start to shape what gets served, stocked and grown.</p>
+      </div>
+    </details>
+
+    <details class="home-value">
+      <summary>
+        <span class="home-value-heading">
+          <span class="home-value-title">Our scope</span>
+          <span class="home-value-preview">We compare eight everyday proteins by protein quality and greenhouse gas emissions.</span>
+        </span>
+        <span class="home-value-arrow" aria-hidden="true">→</span>
+      </summary>
+      <div class="home-value-body">
+        <p>Our scope is protein. It sits at the center of most meals, and different protein sources produce very different amounts of greenhouse gas. We compare eight everyday proteins: beef, pork, chicken, cheese, eggs, tofu, peas and nuts. We measure each one on two things:</p>
+        <ol>
+          <li><strong>Protein quality:</strong> how well it supplies the nine essential amino acids your body can't make on its own, after digestion.</li>
+          <li><strong>Emissions:</strong> how much greenhouse gas it takes to produce 100 grams of protein, from the farm through processing, transport and the store.</li>
+        </ol>
+        <p>Looking at both together matters. A food with very low emissions isn't much help if it can't meet your body's protein needs, and a high-quality protein can come with a big climate cost.</p>
+      </div>
+    </details>
+  </section>
+
   <div class="actions">
-    <a class="primary button-link" href="select-your-guide.html">Play game</a>
-    <a class="ghost button-link" href="html/protein-information.html">Skip game</a>
+    <a class="primary button-link" href="select-journey.html">Continue</a>
   </div>
 </main>
 <script>

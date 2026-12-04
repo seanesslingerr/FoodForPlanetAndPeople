@@ -146,6 +146,12 @@ class Character {
         });
     }
 
+    stopWalking() {
+        window.clearInterval(this.walk_interval);
+        this.walk_interval = null;
+        document.getElementById("character").src = `${this.image_path}/original.png`;
+    }
+
     // Determine if emission class changed
     shifted_class() {
         return this.check_shift(classes, 3);
@@ -306,7 +312,10 @@ class Game {
             }
         });
 
-        await this.character.walk(4);
+        await this.character.walk(2);
+        if (this.finished) {
+            return;
+        }
         this.character.say("Character lines/01.png");
         this.awaiting_input = true;
     }
@@ -328,7 +337,9 @@ class Game {
                 await this.walkAndShowNextLine(protein);
             } else {
                 const {deltaKg} = await popupSlider(protein, 420);
-                await this.applyProteinChoice(deltaKg);
+                if (!this.finished) {
+                    await this.applyProteinChoice(deltaKg);
+                }
             }
         }
 
@@ -340,7 +351,10 @@ class Game {
     async walkToCategory(index) {
         this.hideProteinItem();
         document.getElementById("dialogue").hidden = true;
-        await this.character.walk(2);
+        await this.character.walk(1);
+        if (this.finished) {
+            return;
+        }
         this.category_index = index;
         this.dialogue_index = 1;
         const protein = this.protein_order[index];
@@ -351,6 +365,9 @@ class Game {
     async walkAndShowNextLine(protein) {
         document.getElementById("dialogue").hidden = true;
         await this.character.walk(1);
+        if (this.finished) {
+            return;
+        }
         this.dialogue_index++;
         const file = String(this.dialogue_index).padStart(2, "0");
         this.character.say(`${protein}/${file}.png`);
@@ -374,7 +391,13 @@ class Game {
                 this.backdrop.change(backgroundShift),
                 this.tree.change(treeShift)
             ]);
+            if (this.finished) {
+                return;
+            }
             await new Promise(resolve => window.setTimeout(resolve, 1000));
+            if (this.finished) {
+                return;
+            }
             this.pending_transition = {
                 lines: getBackgroundTransitionLines(
                     previousBackgroundIndex,
@@ -391,9 +414,12 @@ class Game {
         if (treeShift !== 0) {
             document.getElementById("dialogue").hidden = true;
             await Promise.all([
-                this.character.walk(4),
+                this.character.walk(2),
                 this.tree.change(treeShift)
             ]);
+            if (this.finished) {
+                return;
+            }
             await this.showNextCategory(nextCategoryIndex);
             return;
         }
@@ -424,6 +450,9 @@ class Game {
     }
 
     async showNextCategory(index) {
+        if (this.finished) {
+            return;
+        }
         if (index < this.protein_order.length) {
             this.category_index = index;
             this.dialogue_index = 1;
@@ -442,6 +471,22 @@ class Game {
         const endingLine = String(11 - this.backdrop.index).padStart(2, "0");
         this.character.say(`Character lines/${endingLine}.png`);
         window.setTimeout(() => this.showEndChoices(), 2000);
+    }
+
+    skipToSlider() {
+        if (this.end_choice_handled) {
+            return;
+        }
+
+        this.finished = true;
+        this.awaiting_input = false;
+        this.pending_transition = null;
+        this.hideProteinItem();
+        this.character.stopWalking();
+        this.screen.setAttribute("aria-label", "Story skipped. Adjust your choices.");
+        document.getElementById("dialogue").hidden = true;
+        cancelActiveProteinSlider();
+        this.resolveEndChoice("yes");
     }
 
     showEndChoices() {
@@ -498,11 +543,6 @@ class Game {
         if (choice === "yes") {
             document.getElementById("dialogue").hidden = true;
             this.showChoiceReview();
-        } else {
-            const continueButton = this.createContinueButton();
-            this.appendContinueButton(continueButton);
-            this.revealContinueButton(continueButton);
-
         }
     }
 
@@ -532,45 +572,15 @@ class Game {
             this.tree.display();
         });
 
-        const continueButton = this.createContinueButton();
-
-        continueButton.hidden = true;
-
-        this.appendContinueButton(continueButton);
-
-        window.setTimeout(() => {
-            if (continueButton.isConnected) {
-                this.revealContinueButton(continueButton);
-            }
-
-        }, 2000);
-    }
-
-    createContinueButton() {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "journey-continue";
-        button.textContent = "Continue our journey";
-        button.addEventListener("click", () => {
-            window.location.href = "html/protein-ranking-game.html";
-        });
-        return button;
-    }
-
-
-    appendContinueButton(button) {
-        const parent = this.screen.parentElement;
-        const anchor = parent && parent.classList.contains("game-stage")
-            ? parent
-            : this.screen;
-        anchor.insertAdjacentElement("afterend", button);
     }
 
     async showProteinItemAfterDialogue(protein) {
         await new Promise(resolve => {
             window.setTimeout(resolve, PROTEIN_ITEM_REVEAL_DELAY_MS);
         });
-        await this.poofProtein(protein);
+        if (!this.finished) {
+            await this.poofProtein(protein);
+        }
     }
 
     async poofProtein(protein) {
@@ -635,12 +645,6 @@ class Game {
         this.protein_poof.classList.remove("is-fading", "is-visible");
     }
 
-    revealContinueButton(button) {
-        button.hidden = false;
-        button.focus({preventScroll: true});
-        button.scrollIntoView({behavior: "smooth", block: "center", inline: "nearest"});
-    }
-
     update_score(score) {
         this.character.set_score(score);
         return {
@@ -687,5 +691,9 @@ const backdrop = new Scene("backdrop", [
 
 // Initialize game
 const game = new Game(character, tree, backdrop);
+
+document.getElementById("skip-to-slider").addEventListener("click", () => {
+    game.skipToSlider();
+});
 
 game.start_game();

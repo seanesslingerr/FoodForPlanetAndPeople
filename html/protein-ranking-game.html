@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Which Protein Wins? A game about food, health, and the planet</title>
+<title>Your Protein Journey | Food, Health, and the Planet</title>
 <script src="../js/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -223,22 +223,22 @@ section > .card + .card{margin-top:24px}
 </head>
 <body>
 <main>
-  <nav class="steps" aria-label="Game steps"><button class="stepbtn" data-s="1"><span class="sn">1</span><span class="sl">Priorities</span></button><span class="sep"></span><button class="stepbtn" data-s="2"><span class="sn">2</span><span class="sl">Guess</span></button><span class="sep"></span><button class="stepbtn" data-s="3"><span class="sn">3</span><span class="sl">Results</span></button></nav>
+  <nav class="steps" aria-label="Journey steps"><button class="stepbtn" data-s="1"><span class="sn">1</span><span class="sl">Choose priorities</span></button><span class="sep"></span><button class="stepbtn" data-s="2"><span class="sn">2</span><span class="sl">Make a guess</span></button><span class="sep"></span><button class="stepbtn" data-s="3"><span class="sn">3</span><span class="sl">See what you found</span></button></nav>
 
   <!-- STEP 1 -->
   <section id="s1">
-    <span class="kicker">A game about food, health, and the planet</span>
-    <h1>Which protein <em>wins?</em></h1>
-    <p class="sub">Some proteins are great for your body. Some are easy on the planet. Few are both. Decide what you care about, then see if you can guess how 8 everyday proteins stack up.</p>
+    <span class="kicker">Your protein journey starts here</span>
+    <h1>Tell your guide about yourself</h1>
+    <p class="sub">Every journey starts with what matters to you. Choose how to balance protein quality and climate impact, then see where those priorities lead.</p>
     <div class="parade" id="parade" aria-hidden="true"></div>
     <ol class="howto">
-      <li class="now"><span>Set your priorities<small>How much do you care about each side?</small></span></li>
-      <li><span>Guess the ranking<small>Drag 8 proteins into order</small></span></li>
-      <li><span>See how you did<small>And what the numbers say</small></span></li>
+      <li class="now"><span>Tell your guide what matters<small>Choose what counts most to you.</small></span></li>
+      <li><span>Make your best guess<small>Put eight proteins in order.</small></span></li>
+      <li><span>See where the evidence leads<small>Compare your guess with the research.</small></span></li>
     </ol>
     <div class="card">
-      <h2 class="stephead">What matters more to you?</h2>
-      <p class="stepsub">Slide toward the side you care about more. There's no wrong answer.</p>
+      <h2 class="stephead">What should your guide know?</h2>
+      <p class="stepsub">Move the slider to show what matters most to you. Any balance is okay.</p>
       <div class="tug">
         <div class="side"><span class="pct q" id="pq">50%</span><span class="nm q">Protein quality</span></div>
         <span class="vs">vs</span>
@@ -259,29 +259,29 @@ section > .card + .card{margin-top:24px}
         </div>
       </div>
     </div>
-    <div class="actions"><button class="btn" id="lock">Lock it in and start guessing →</button></div>
+    <div class="actions"><button class="btn" id="lock">Continue the journey →</button></div>
   </section>
 
   <!-- STEP 2 -->
   <section id="s2" hidden>
     <span class="mypri" id="mypri"></span>
-    <h2 class="task" style="margin-top:14px" id="task">Which protein scores highest for you?</h2>
-    <span class="notlike">Not your favorite foods. Rank them by how well they score on your priorities.</span>
-    <p class="how2">Drag a food into any spot. Drop it on a taken spot and the others make room. On a phone, tap a food to add it, then drag by the dots on the left.</p>
+    <h2 class="task" style="margin-top:14px" id="task">Now make your best guess: which protein comes out on top?</h2>
+    <span class="notlike">This isn't about your favorite foods. Rank them by how well they match your priorities.</span>
+    <p class="how2">Place proteins from highest to lowest score. Drop a food into an occupied spot to make room. On a phone, tap a food to add it, then drag using the dots.</p>
     <div class="board">
       <div class="card poolcard">
-        <div class="boardlabel">Proteins <small id="left"></small></div>
+        <div class="boardlabel">Proteins to place <small id="left"></small></div>
         <div class="pool" id="pool"></div>
       </div>
       <div class="card">
-        <div class="boardlabel">Your ranking <small>1 = highest score</small></div>
+        <div class="boardlabel">Your predicted order <small>1 = highest score</small></div>
         <ol class="list" id="list"></ol>
       </div>
     </div>
     <div class="actions">
-      <button class="btn alt" id="back">← Priorities</button>
-      <button class="btn" id="submit" disabled>See how I did →</button>
-      <button class="link" id="clear">Clear my ranking</button>
+      <button class="btn alt" id="back">← Your priorities</button>
+      <button class="btn" id="submit" disabled>See where my guess leads →</button>
+      <button class="link" id="clear">Clear my order</button>
     </div>
   </section>
 
@@ -295,14 +295,14 @@ section > .card + .card{margin-top:24px}
     </div>
     <div class="shock" id="shock"><span id="shockIcon"></span><div><div class="kick" id="shockKick"></div><p class="fact" id="shockFact"></p></div></div>
 
-    <h3 class="sectitle">The ranking, by our scoring</h3>
-    <p class="secsub">Here's the order our formula gives using the priorities you set, next to where you put each one. A different formula or extra measures like land and water use could change the order, so treat this as one well-sourced answer, not the only one.</p>
+    <h3 class="sectitle">Where your trail meets the evidence</h3>
+    <p class="secsub">Here's how your predicted order compares with our scoring model, using the priorities you chose. Other models or measures like land and water use could shift the results, so this is one evidence-backed view—not the only possible ranking.</p>
     <p class="tienote" id="tienote" hidden></p>
     <ol class="results" id="results"></ol>
 
     <div class="card play">
       <div class="playhead">
-        <h3 class="sectitle">Now play with the <span style="white-space:nowrap">balance<button class="info" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="How the score is calculated" title="How the score is calculated">i</button></span></h3>
+        <h3 class="sectitle">What if you chose a different <span style="white-space:nowrap">path<button class="info" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="How the score is calculated" title="How the score is calculated">i</button></span></h3>
         <div class="pop" id="infoPop" role="region" aria-label="How the score is calculated" hidden>
           <button class="popx" id="infoClose" aria-label="Close">✕</button>
           <h4 class="poptitle">How the score works</h4>
@@ -312,7 +312,7 @@ section > .card + .card{margin-top:24px}
           <p class="small">Emissions: Poore and Nemecek (2018) via <a href="https://ourworldindata.org/grapher/ghg-per-protein-poore" target="_blank" rel="noopener">Our World in Data</a>. Protein quality: <a href="https://link.springer.com/article/10.1007/s40279-018-1009-y" target="_blank" rel="noopener">Burd et al. (2019)</a> for beef, pork, chicken and eggs, with casein standing in for cheese; <a href="https://hal.inrae.fr/hal-02946774v1" target="_blank" rel="noopener">Reynaud et al. (2021)</a> for tofu; <a href="https://www.mdpi.com/2072-6643/12/12/3831" target="_blank" rel="noopener">Han et al. (2020)</a> for cooked peas. Nuts use an estimated almond value. Tap any <span class="src" aria-hidden="true" style="cursor:default">i</span> next to a number for the details.</p>
         </div>
       </div>
-      <p class="secsub" style="margin-bottom:0">Move the slider and watch the ranking reshuffle. Some proteins hold steady; others swing wildly depending on what you value.</p>
+      <p class="secsub" style="margin-bottom:0">Shift the balance and watch the results change. Some proteins hold steady, while others move depending on what you value.</p>
       <div class="tug">
         <div class="side"><span class="pct q" id="lq">50%</span><span class="nm q">Protein quality</span></div>
         <span class="vs">vs</span>
@@ -322,7 +322,7 @@ section > .card + .card{margin-top:24px}
       <ol class="live" id="live"></ol>
     </div>
 
-    <div class="actions"><button class="btn alt" id="toGuess">← Back to my ranking</button><button class="btn alt" id="again">Play again</button><a class="btn" href="protein-information.html">Explore the protein sources →</a> <a class="btn" href="resources.html"> View Resources → </a></div>
+    <div class="actions"><button class="btn alt" id="toGuess">← Back to my order</button><button class="btn alt" id="again">Start a new journey</button><a class="btn" href="protein-information.html">Our first story →</a> <a class="btn" href="resources.html">Explore the evidence →</a></div>
   </section>
 </main>
 <div class="srcpop" id="srcPop" role="dialog" aria-label="Sources" hidden><button class="popx" id="srcClose" aria-label="Close">✕</button><div id="srcBody"></div></div>
@@ -452,7 +452,7 @@ function updateNav(){
     const n = +b.dataset.s;
     if(n===st.step) b.setAttribute("aria-current","step"); else b.removeAttribute("aria-current");
     b.disabled = n===3 && !full();
-    b.title = b.disabled ? "Fill all 8 spots to see your results" : "";
+    b.title = b.disabled ? "Place all eight proteins to reach the next step." : "";
   });
 }
 function go(n){
@@ -473,8 +473,8 @@ function syncW(){
   const planet = +$("w").value/100; st.w = 1-planet;
   $("pq").textContent = pct(st.w); $("pe").textContent = pct(planet);
   $("w").setAttribute("aria-valuetext", `${pct(st.w)} protein quality, ${pct(planet)} planet`);
-  $("hint").textContent = st.w===1 ? "All in on protein quality: the planet won't count at all." :
-    st.w===0 ? "All in on the planet: protein quality won't count at all." : "";
+  $("hint").textContent = st.w===1 ? "This path focuses on protein quality; the planet won't factor into the score." :
+    st.w===0 ? "This path focuses on the planet; protein quality won't factor into the score." : "";
 }
 $("w").addEventListener("input", syncW);
 $("lock").addEventListener("click", ()=>go(2));
@@ -482,7 +482,7 @@ $("lock").addEventListener("click", ()=>go(2));
 /* ---------- step 2: 8 fixed spots ---------- */
 function enterGuess(){
   $("mypri").innerHTML = `Your priorities: <span class="q">${pct(st.w)} protein quality</span> · <span class="p">${pct(1-st.w)} planet</span>`;
-  $("task").textContent = "With your priorities, which protein scores highest?";
+  $("task").textContent = "With your priorities set, which protein do you think scores highest?";
   renderRank();
 }
 // put name at spot k; if taken, push neighbors toward the nearest empty spot
@@ -546,7 +546,7 @@ function renderRank(){
   const left = st.pool.filter(n=>!placed.includes(n));
   const pool = $("pool"); pool.innerHTML = "";
   $("left").textContent = left.length ? `${left.length} left` : "";
-  if(!left.length) pool.innerHTML = `<span class="poolempty">All placed. Check your order, then hit the button below.</span>`;
+  if(!left.length) pool.innerHTML = `<span class="poolempty">All eight are placed. Review your order, then continue the journey.</span>`;
   left.forEach(n=>{
     const b = document.createElement("button");
     b.className = "chip"; b.dataset.name = n; b.innerHTML = icon(n)+n;
@@ -655,9 +655,9 @@ function reveal(){
   $("exact").textContent = `${exact}/${N}`;
   $("miss").textContent = avg.toFixed(1);
   $("split").innerHTML = `<span class="q">${pct(st.w)}</span> / <span class="p">${pct(1-st.w)}</span>`;
-  $("verdict").textContent = exact===N ? "Perfect score. You nailed every spot." :
-    avg<=1 ? "So close. You know your proteins." :
-    avg<=2 ? "Not bad, with a few surprises." : "Bet you didn't see that coming.";
+  $("verdict").textContent = exact===N ? "You found the trail perfectly—every spot matched." :
+    avg<=1 ? "So close—your protein instincts led you well." :
+    avg<=2 ? "A strong start, with a few unexpected turns." : "The trail had a few surprises. Let's see what the evidence says.";
   const worst = [...rows].sort((a,b)=>Math.abs(b.off)-Math.abs(a.off))[0];
   const hero = worst.off===0 ? rows.find(r=>r.name==="Beef") : worst;
   $("shockIcon").innerHTML = icon(hero.name);
@@ -673,7 +673,7 @@ function reveal(){
       <div class="main"><div class="nm">${r.name}${r.hi>r.lo?`<span class="tiechip">Tied #${rankLabel(r)}</span>`:""}</div>
         <div class="meta">Protein quality <b>${q}${r.d>=1?" (complete)":"/100"}${r.est?" est.":""}</b> · <b>${r.g.toFixed(r.g<1?2:1)}</b> kg CO₂e per 100 g protein · ≈ <b>${miles(r.g)}</b> miles of driving</div>
         <p class="fx">${r.fact}${srcBtn("food:"+r.name)}</p></div>
-      <div class="v"><div class="you">You said #${r.you+1}</div><span class="tag ${cls}">${tag}</span></div></li>`;
+      <div class="v"><div class="you">Your guess: #${r.you+1}</div><span class="tag ${cls}">${tag}</span></div></li>`;
   }).join("");
   $("w2").value = Math.round((1-st.w)*100); renderLive();
 }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Select your journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/select-journey.css">
+  <script src="js/theme.js"></script>
+</head>
+<body class="intro-page">
+  <button class="ghost theme-toggle" id="themeToggle" type="button">Swap theme</button>
+  <main class="intro journey-picker">
+    <p class="step">Choose how to explore</p>
+    <h1>Select your journey</h1>
+    <p class="lede">Choose a story, explore the foods you eat, or browse the research behind the numbers.</p>
+
+    <nav class="journey-options" aria-label="Choose a journey">
+      <a class="journey-option" href="select-your-guide.html?journey=beginning">
+        <span class="journey-number">01</span>
+        <span class="journey-option-copy">
+          <strong>The Beginning</strong>
+          <span>Continue to the next page in the story.</span>
+        </span>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="journey-option" href="select-your-guide.html?journey=my-food-our-world">
+        <span class="journey-number">02</span>
+        <span class="journey-option-copy">
+          <strong>My Food, Our World</strong>
+          <span>Choose a guide and play the protein game.</span>
+        </span>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="journey-option" href="select-your-guide.html?journey=farm-to-table">
+        <span class="journey-number">03</span>
+        <span class="journey-option-copy">
+          <strong>From Farm to Table</strong>
+          <span>Choose a guide and follow the beef timeline.</span>
+        </span>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="journey-option" href="html/resources.html">
+        <span class="journey-number">04</span>
+        <span class="journey-option-copy">
+          <strong>Resources</strong>
+          <span>Explore the research and data sources.</span>
+        </span>
+        <span class="journey-arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </main>
+  <script>
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.textContent = document.documentElement.dataset.theme === "light"
+      ? "Swap to dark mode"
+      : "Swap to light mode";
+    themeToggle.addEventListener("click", () => {
+      const light = document.documentElement.dataset.theme !== "light";
+      const theme = light ? "light" : "dark";
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem("theme", theme);
+      themeToggle.textContent = light ? "Swap to dark mode" : "Swap to light mode";
+    });
+  </script>
+</body>
+</html>

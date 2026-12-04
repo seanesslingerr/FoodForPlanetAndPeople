@@ -1,0 +1,25 @@
+.journey-picker{max-width:900px}
+.journey-picker h1{max-width:none}
+.journey-picker>.lede{max-width:54ch}
+.journey-options{display:grid;gap:12px;margin-top:28px;text-align:left}
+.journey-option{display:grid;grid-template-columns:48px minmax(0,1fr) 42px;align-items:center;gap:14px;min-height:84px;padding:14px 18px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color .15s ease,transform .15s ease}
+.journey-option:hover,.journey-option:focus-visible{border-color:var(--sun)}
+.journey-option:hover{transform:translateY(-2px)}
+.journey-option:focus-visible{outline:3px solid var(--climate);outline-offset:3px}
+.journey-number{font-family:var(--display);font-size:18px;font-weight:800;color:var(--muted)}
+.journey-option-copy{display:grid;gap:2px}
+.journey-option-copy strong{font-family:var(--display);font-size:20px}
+.journey-option-copy>span{color:var(--muted);font-size:15px}
+.journey-arrow{display:grid;width:38px;height:38px;place-items:center;justify-self:end;border:2px solid var(--ink);border-radius:50%;background:var(--sun);font-size:22px;font-weight:700;line-height:1;transition:transform .15s ease}
+.journey-option:hover .journey-arrow,.journey-option:focus-visible .journey-arrow{transform:translateX(3px)}
+@media(max-width:600px){
+  .journey-picker{padding:28px 18px}
+  .journey-options{gap:9px;margin-top:22px}
+  .journey-option{grid-template-columns:34px minmax(0,1fr) 34px;gap:9px;min-height:76px;padding:11px}
+  .journey-option-copy strong{font-size:18px}
+  .journey-option-copy>span{font-size:14px}
+  .journey-arrow{width:32px;height:32px;font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  .journey-option,.journey-arrow{transition:none}
+}

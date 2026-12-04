@@ -220,7 +220,7 @@
     left: clamp(12px, 2cqw, 24px);
     bottom: clamp(12px, 2cqw, 24px);
     z-index: 20;
-    width: min(620px, 47cqw);
+    width: min(620px, 56cqw);
     max-height: 82%;
     pointer-events: none;
 }
@@ -246,9 +246,21 @@
 }
 
 .combined-choice-header {
+    display: flex;
+    flex-direction: column;
     padding-bottom: 3px;
     margin-bottom: 2px;
     border-bottom: 1px solid #c9b58a;
+}
+
+.combined-choice-header .combined-choice-summary {
+    align-self: flex-end;
+    margin: 0 0 4px;
+    color: #477537;
+    font-size: clamp(7px, .8cqw, 9px);
+    line-height: 1.3;
+    text-align: right;
+    white-space: nowrap;
 }
 
 .combined-choice-header h2 {
@@ -338,8 +350,28 @@
     font-family: "Bricolage Grotesque", system-ui, sans-serif;
     font-size: 18px;
     font-weight: 700;
+    text-decoration: none;
     transition: transform .08s, box-shadow .08s, background-color .15s;
     cursor: pointer;
+}
+
+.game-action-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    width: min(96vw, 140svh, 1440px);
+    margin: 4px auto 0;
+}
+
+.game-action-links .journey-continue {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.page-content > .game-stage + .game-action-links {
+    margin-top: calc(4px - clamp(8px, 1vh, 12px));
 }
 
 .journey-continue[hidden] {

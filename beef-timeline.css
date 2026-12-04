@@ -1,0 +1,455 @@
+.timeline-content {
+    overflow-x: clip;
+}
+
+body {
+    overflow-x: clip;
+}
+
+body.timeline-page {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+}
+
+.timeline-content {
+    flex: 1 0 auto;
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    max-width: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 2vh, 22px);
+    padding: clamp(24px, 5vh, 52px) 12px;
+}
+
+.timeline-intro {
+    width: min(100%, 900px);
+    text-align: center;
+}
+
+.timeline-intro h1 {
+    max-width: none;
+    margin: 0 0 8px;
+    font-size: clamp(28px, 4vw, 42px);
+}
+
+.timeline-intro p:last-child {
+    margin: 0;
+    color: var(--muted);
+}
+
+.timeline-content .game-stage {
+    position: relative;
+    width: min(96vw, 110svh, 1440px);
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    filter: none;
+    clip-path: none;
+}
+
+#beef-timeline {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: visible;
+    container-type: inline-size;
+    background: transparent;
+    clip-path: none;
+    cursor: pointer;
+    isolation: isolate;
+}
+
+#beef-timeline:focus-visible {
+    outline: 3px solid var(--climate);
+    outline-offset: -6px;
+}
+
+#beef-timeline img {
+    position: absolute;
+    image-rendering: pixelated;
+}
+
+.timeline-image {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#timeline-props {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    pointer-events: none;
+}
+
+.timeline-prop {
+    z-index: 1;
+    object-fit: contain;
+    transform-origin: center bottom;
+    animation: timeline-prop-bounce 850ms ease-in-out infinite alternate;
+}
+
+.timeline-prop-fade {
+    opacity: 0;
+    animation:
+        timeline-prop-bounce 850ms ease-in-out infinite alternate,
+        timeline-prop-fade-in var(--prop-fade-duration, 450ms) ease-out var(--prop-delay) both;
+}
+
+.timeline-prop-splash {
+    animation:
+        timeline-prop-bounce 850ms ease-in-out infinite alternate,
+        timeline-prop-splash 950ms ease-in-out var(--prop-delay) infinite;
+}
+
+.timeline-prop-fall {
+    animation:
+        timeline-prop-bounce 850ms ease-in-out infinite alternate,
+        timeline-prop-fall 1500ms cubic-bezier(.15, .55, .35, 1) var(--prop-delay) both;
+}
+
+@keyframes timeline-prop-bounce {
+    from {
+        translate: 0 0;
+    }
+
+    to {
+        translate: 0 -.8cqw;
+    }
+}
+
+@keyframes timeline-prop-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes timeline-prop-splash {
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(.2);
+    }
+
+    30%,
+    72% {
+        opacity: 1;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes timeline-prop-fall {
+    from {
+        transform: translateY(-75vh) rotate(-12deg);
+    }
+
+    78% {
+        transform: translateY(3%) rotate(4deg);
+    }
+
+    to {
+        transform: translateY(0) rotate(0);
+    }
+}
+
+.place {
+    bottom: 7%;
+    left: calc(50% - 15.5cqw);
+    width: 31cqw;
+    height: 54%;
+    z-index: 1;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+.place.farm {
+    bottom: 3.1633%;
+    left: calc(50% - 10vw - 15.5cqw);
+}
+
+.place.farm.conventional-farm {
+    bottom: 3.3808%;
+}
+
+.place.butcher-shop {
+    bottom: 14%;
+}
+
+.place.butcher-shop,
+.place.home {
+    left: calc(50% - 12.4cqw);
+    width: 24.8cqw;
+    height: 43.2%;
+}
+
+.place.home {
+    bottom: 14%;
+}
+
+.place.supermarket,
+.place.distribution-center {
+    bottom: 11.5%;
+    left: calc(50% - 3.875cqw);
+    width: 7.75cqw;
+    height: 13.5%;
+    z-index: 5;
+}
+
+.place.distribution-center {
+    bottom: 14%;
+    left: calc(50% - 4.65cqw);
+    width: 9.3cqw;
+    height: 16.2%;
+}
+
+.vehicle {
+    bottom: 9%;
+    --truck-stop-x: clamp(57%, calc(57% + 1.5vw), 59%);
+    --truck-width: 36cqw;
+    left: var(--truck-stop-x);
+    width: var(--truck-width);
+    height: 47%;
+    z-index: 4;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+.vehicle.is-mini {
+    bottom: 12.7%;
+    --truck-width: 9cqw;
+    height: 11.75%;
+}
+
+#timeline-cow {
+    z-index: 2;
+    bottom: 7.1%;
+    left: 0;
+    width: 12cqw;
+    height: 12cqw;
+    object-fit: contain;
+}
+
+#timeline-product {
+    z-index: 2;
+    bottom: 23%;
+    left: 0;
+    width: clamp(30px, 8cqw, 88px);
+    height: clamp(30px, 8cqw, 88px);
+    object-fit: contain;
+    animation: timeline-prop-bounce 850ms ease-in-out infinite alternate;
+}
+
+#timeline-truck.is-moving {
+    animation: truck-rumble 110ms steps(2, end) infinite;
+}
+
+@keyframes truck-rumble {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+
+    25% {
+        translate: -.22cqw .16cqw;
+    }
+
+    75% {
+        translate: .22cqw -.16cqw;
+    }
+}
+
+#timeline-ground {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    width: 100vw;
+    bottom: 14%;
+    height: max(2px, .35cqw);
+    background: #000;
+    pointer-events: none;
+    transform: translateX(-50%);
+}
+
+#timeline-character-frame {
+    position: absolute;
+    z-index: 3;
+    bottom: 12.4715%;
+    left: calc(50% - 40vw);
+    width: 11.25cqw;
+    height: 37.5%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#timeline-character-frame.is-closeup {
+    z-index: 5;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#timeline-character {
+    top: var(--idle-top, -1.6%);
+    left: var(--idle-left, -71.667%);
+    width: 421.667%;
+    height: 200.8%;
+    transform: scale(var(--idle-scale, .58));
+    transform-origin: top left;
+}
+
+#timeline-character-frame.is-closeup #timeline-character {
+    top: -5%;
+    left: calc(50% - 76cqw);
+    width: 152cqw;
+    height: 152cqw;
+    transform: none;
+}
+
+#timeline-dialogue {
+    z-index: 6;
+    top: 5%;
+    left: 17.5%;
+    width: 65%;
+    height: auto;
+    image-rendering: auto !important;
+}
+
+.timeline-complete-actions {
+    display: flex;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    align-self: flex-end;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    margin-inline-end: clamp(8px, 2vw, 24px);
+    margin-block-end: clamp(12px, 2.5vh, 28px);
+    text-align: right;
+}
+
+.timeline-complete-actions p {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: 700;
+}
+
+.timeline-complete-actions a {
+    display: inline-block;
+    padding: clamp(16px, 2vw, 22px) clamp(24px, 3vw, 36px);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--sun);
+    box-shadow: 3px 3px 0 var(--shadow);
+    color: var(--on-sun);
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.timeline-complete-actions a:hover {
+    transform: translateY(-1px);
+}
+
+.timeline-complete-actions a:focus-visible {
+    outline: 3px solid var(--climate);
+    outline-offset: 3px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+@media (max-width: 600px) {
+    .place {
+        width: 38cqw;
+        left: calc(50% - 19cqw);
+    }
+
+    .place.farm {
+        left: calc(50% - 10vw - 19cqw);
+    }
+
+    .place.butcher-shop,
+    .place.home {
+        left: calc(50% - 15.2cqw);
+        width: 30.4cqw;
+        height: 43.2%;
+    }
+
+    .place.supermarket,
+    .place.distribution-center {
+        left: calc(50% - 4.75cqw);
+        width: 9.5cqw;
+    }
+
+    .place.distribution-center {
+        left: calc(50% - 5.7cqw);
+        width: 11.4cqw;
+    }
+
+    .vehicle {
+        --truck-width: 38cqw;
+        --truck-stop-x: 55%;
+    }
+
+    .vehicle.is-mini {
+        --truck-width: 9.5cqw;
+    }
+
+    #timeline-character-frame {
+        width: 13.5cqw;
+    }
+
+    #timeline-dialogue {
+        left: 10%;
+        width: 80%;
+    }
+}
+
+@media (max-height: 600px) {
+    .timeline-content {
+        gap: 8px;
+        padding-block: clamp(8px, 2vh, 16px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #timeline-truck.is-moving {
+            animation: none;
+        }
+    }
+
+    .timeline-content .game-stage {
+        width: min(96vw, 85svh, 1440px);
+    }
+
+    .timeline-intro .step {
+        margin-bottom: 2px;
+        font-size: 12px;
+    }
+
+    .timeline-intro h1 {
+        margin-bottom: 4px;
+        font-size: clamp(20px, 4vh, 30px);
+    }
+
+    .timeline-intro p:last-child {
+        font-size: 14px;
+    }
+}
