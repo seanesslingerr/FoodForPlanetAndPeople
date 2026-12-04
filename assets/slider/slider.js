@@ -85,3 +85,73 @@ function submitSlider() {
     returnFocus.focus();
     resolve({amount, deltaKg: weeklyKg - baselineWeeklyKg});
 }
+
+function showCombinedProteinSliders(onScoreChange) {
+    const overlay = document.createElement("div");
+    overlay.id = "combined-choice-overlay";
+
+    const panel = document.createElement("section");
+    panel.className = "combined-choice-panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "combined-choice-title");
+
+    const header = document.createElement("header");
+    header.className = "combined-choice-header";
+    const heading = document.createElement("div");
+    const title = document.createElement("h2");
+    title.id = "combined-choice-title";
+    title.textContent = "Try a different mix";
+    const intro = document.createElement("p");
+    intro.textContent = "Adjust your weekly amounts and watch the world change.";
+    heading.append(title, intro);
+
+    header.appendChild(heading);
+
+    const choices = document.createElement("div");
+    choices.className = "combined-choice-list";
+    let firstInput;
+
+    for (const protein of Object.keys(proteinBaselines)) {
+        const row = document.createElement("label");
+        row.className = "combined-choice-row";
+
+        const name = document.createElement("strong");
+        name.textContent = protein;
+
+        const input = document.createElement("input");
+        input.className = "combined-choice-range";
+        input.type = "range";
+        input.min = "0";
+        input.max = "420";
+        input.step = "1";
+        input.value = String(proteinChoices[protein] ?? 0);
+        input.setAttribute("aria-label", `Weekly amount of ${protein}`);
+        if (!firstInput) {
+            firstInput = input;
+        }
+
+        const value = document.createElement("output");
+        value.className = "combined-choice-value";
+        const amount = document.createElement("span");
+        amount.textContent = input.value;
+        const unit = document.createElement("strong");
+        unit.textContent = "g/week";
+        value.append(amount, unit);
+        row.append(name, input, value);
+
+        input.addEventListener("input", () => {
+            proteinChoices[protein] = Number(input.value);
+            amount.textContent = input.value;
+            onScoreChange({...proteinChoices});
+        });
+
+        choices.appendChild(row);
+    }
+
+    panel.append(header, choices);
+    overlay.appendChild(panel);
+    document.getElementById("game").appendChild(overlay);
+    firstInput.focus();
+    return overlay;
+}

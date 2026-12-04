@@ -1,114 +1,722 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rank the Protein: what's best for you and the planet?</title>
+<title>Which Protein Wins? A game about food, health, and the planet</title>
+<script src="../js/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css">
-<script src="../js/theme.js"></script>
+<style>
+:root{
+  --bg:#EEF3EC; --dot:#D3DED4; --surface:#FFFFFF; --ink:#13261B; --muted:#56675C; --hair:#D2DCD3;
+  --shadow:#13261B; --quality:#B8336A; --planet:#0D8577; --sun:#F5B700; --on-sun:#13261B;
+  --good:#1F8A4C; --close:#B97E00; --bad:#D0432B;
+  --display:"Bricolage Grotesque", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1913; --dot:#1C2C22; --surface:#17251D; --ink:#EAF2EC; --muted:#9DB0A3; --hair:#2C3E33;
+    --shadow:#000000; --quality:#F07AA8; --planet:#4FD1BF; --sun:#FFD23F; --on-sun:#13261B;
+    --good:#5BD48A; --close:#F2B84B; --bad:#FF7A61;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1913; --dot:#1C2C22; --surface:#17251D; --ink:#EAF2EC; --muted:#9DB0A3; --hair:#2C3E33;
+  --shadow:#000000; --quality:#F07AA8; --planet:#4FD1BF; --sun:#FFD23F; --on-sun:#13261B;
+  --good:#5BD48A; --close:#F2B84B; --bad:#FF7A61;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.2px, transparent 1.6px);background-size:22px 22px;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+body.dragging,body.dragging *{cursor:grabbing !important;user-select:none}
+main{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em}
+p{margin:0 0 12px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--planet);outline-offset:3px}
+[hidden]{display:none !important}
+.q{color:var(--quality)} .p{color:var(--planet)}
+
+/* progress */
+.progress{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.bars{display:flex;gap:6px;flex:1;max-width:240px}
+.bars span{flex:1;height:8px;border-radius:4px;background:var(--hair);transition:background .3s}
+.bars span.on{background:var(--ink)}
+.plabel{font-weight:700;font-size:14px;color:var(--muted)}
+
+/* shared pieces */
+.card{background:var(--surface);border:2px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--shadow);padding:24px}
+.btn{font-family:var(--display);font-weight:700;font-size:18px;padding:14px 26px;border:2px solid var(--ink);border-radius:14px;background:var(--sun);color:var(--on-sun);box-shadow:4px 4px 0 var(--shadow);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
+.btn:active:not(:disabled){transform:translate(4px,4px);box-shadow:0 0 0 var(--shadow)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+a.btn{display:inline-block;text-decoration:none}
+.btn.alt{background:var(--surface);color:var(--ink)}
+.link{background:none;border:0;padding:6px 2px;color:var(--muted);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:28px}
+.ico{width:24px;height:24px;flex:none;display:block}
+
+/* step nav */
+.steps{display:flex;align-items:center;gap:6px;margin-bottom:28px}
+.stepbtn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:2px solid transparent;padding:5px 12px 5px 5px;border-radius:999px;font-weight:700;font-size:15px;color:var(--muted);transition:color .15s}
+.sn{width:28px;height:28px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:14px}
+.stepbtn[aria-current="step"]{color:var(--ink);background:var(--surface);border-color:var(--ink);box-shadow:2px 2px 0 var(--shadow)}
+.stepbtn[aria-current="step"] .sn{background:var(--sun);color:var(--on-sun);border-color:var(--ink)}
+.stepbtn:hover:not(:disabled):not([aria-current]){color:var(--ink)}
+.stepbtn:disabled{opacity:.35;cursor:not-allowed}
+.sep{flex:0 1 36px;height:2px;background:var(--hair)}
+@media (max-width:420px){.sep{display:none}.stepbtn{padding-right:9px}}
+
+/* step 1 */
+.kicker{display:inline-block;font-weight:700;font-size:14px;background:var(--ink);color:var(--bg);padding:5px 12px;border-radius:999px;margin-bottom:16px}
+h1{font-size:clamp(44px,9vw,84px);font-weight:800;line-height:.95;max-width:12ch}
+h1 em{font-style:normal;color:var(--planet)}
+.sub{font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:52ch;margin:16px 0 26px}
+.parade{display:flex;gap:6px;margin:0 0 26px;flex-wrap:wrap}
+.parade img{width:40px;height:40px;transition:transform .2s}
+.parade img:nth-child(odd){transform:rotate(-8deg)} .parade img:nth-child(even){transform:rotate(7deg)}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:30px;padding:0;list-style:none;counter-reset:h}
+.howto li{counter-increment:h;display:flex;gap:12px;align-items:flex-start;font-size:15px;font-weight:600;line-height:1.35}
+.howto li::before{content:counter(h);flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;background:var(--surface)}
+.howto li.now::before{background:var(--sun);color:var(--on-sun)}
+.howto small{display:block;color:var(--muted);font-weight:400}
+@media (max-width:640px){.howto{grid-template-columns:1fr}}
+.stephead{font-size:clamp(26px,4vw,36px);font-weight:800;margin-bottom:6px}
+.stepsub{color:var(--muted);margin-bottom:20px}
+.tug{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px}
+.side .pct{display:block;font-family:var(--display);font-weight:800;font-size:clamp(48px,9vw,80px);line-height:.9;font-variant-numeric:tabular-nums}
+.side .nm{font-family:var(--display);font-weight:700;font-size:20px}
+.side.r{text-align:right}
+.vs{font-family:var(--display);font-weight:800;color:var(--muted);padding-bottom:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:14px 0 4px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--hair);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:8px;border-radius:6px;background:var(--hair);border:2px solid var(--ink)}
+input[type=range]::-moz-range-progress{background:transparent}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:36px;height:36px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);margin-top:-14px}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shadow)}
+.hint{font-size:15px;font-weight:600;color:var(--muted);text-align:center;min-height:1.5em;margin:2px 0 0}
+.tiechip{display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--body);font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;border:1.5px solid var(--muted);color:var(--muted);letter-spacing:0}
+.tienote{background:var(--surface);border:2px dashed var(--ink);border-radius:14px;padding:12px 16px;font-size:15px;margin:0 0 14px;max-width:64ch}
+.live .tie{font-size:11px;font-weight:700;color:var(--muted);margin-left:4px}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+@media (max-width:700px){.explain{grid-template-columns:1fr}}
+.mini{border-radius:14px;padding:16px 18px;border:2px solid var(--hair);font-size:15px}
+.mini h3{font-size:18px;margin-bottom:6px}
+.mini p{color:var(--muted);margin:0 0 6px}
+.mini.qx{border-color:color-mix(in srgb,var(--quality) 45%,transparent);background:color-mix(in srgb,var(--quality) 6%,transparent)}
+.mini.px{border-color:color-mix(in srgb,var(--planet) 45%,transparent);background:color-mix(in srgb,var(--planet) 6%,transparent)}
+
+/* step 2 */
+.task{font-size:clamp(28px,4.6vw,44px);font-weight:800;line-height:1.05;max-width:20ch;margin-bottom:14px}
+.notlike{display:inline-flex;gap:10px;align-items:center;background:var(--sun);color:var(--on-sun);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;margin-bottom:8px;box-shadow:3px 3px 0 var(--shadow)}
+.how2{color:var(--muted);font-size:15px;margin:10px 0 22px}
+.board{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
+@media (min-width:820px){.board{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.poolcard{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}}
+.boardlabel{font-family:var(--display);font-weight:700;font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.boardlabel small{font-family:var(--body);font-weight:500;font-size:13px;color:var(--muted)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:56px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 16px 7px 8px;border:2px solid var(--ink);border-radius:999px;background:var(--surface);font-weight:700;font-size:16px;box-shadow:3px 3px 0 var(--shadow);cursor:grab;user-select:none;transition:transform .1s}
+.chip .ico{width:30px;height:30px}
+.chip:hover{transform:translate(-1px,-2px) rotate(-1deg)}
+.poolempty{color:var(--muted);font-size:15px;align-self:center}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:r}
+.row,.empty{counter-increment:r}
+.row{display:grid;grid-template-columns:28px 30px 34px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:58px;padding:6px 8px 6px 4px;border:2px solid var(--ink);border-radius:14px;background:var(--surface);box-shadow:3px 3px 0 var(--shadow);cursor:grab;user-select:none;-webkit-user-select:none;position:relative}
+.row .ico{width:34px;height:34px}
+.num::before{content:counter(r)}
+.num{font-family:var(--display);font-weight:800;font-size:22px;text-align:center;font-variant-numeric:tabular-nums}
+.row .nm{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grip{display:grid;place-items:center;height:44px;color:var(--muted);touch-action:none;cursor:grab}
+.ctrls{display:flex;gap:3px}
+.ctrl{width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:11px;line-height:1;display:grid;place-items:center;opacity:.7}
+.ctrl:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);opacity:1}
+.ctrl:disabled{opacity:.18;cursor:default}
+.row.ph{background:color-mix(in srgb,var(--sun) 18%,transparent);border-style:dashed;box-shadow:none}
+.row.ph > :not(.num){visibility:hidden}
+.empty{display:grid;grid-template-columns:28px 30px 1fr;gap:8px;align-items:center;min-height:58px;padding:6px 8px 6px 4px;border:2px dashed var(--hair);border-radius:14px;color:var(--muted);font-size:14px}
+.empty .num{font-size:20px;opacity:.6}
+.list.over .empty{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.chip.src{opacity:.25}
+@media (max-width:480px){.card{padding:16px}.row{grid-template-columns:22px 24px 30px minmax(0,1fr) auto;gap:6px}.row .ico{width:30px;height:30px}.ctrls{gap:0}.ctrl{width:24px}.empty{grid-template-columns:22px 24px 1fr;gap:6px}}
+.ghost{position:fixed;z-index:100;pointer-events:none;margin:0;transform:rotate(-2.5deg) scale(1.04);box-shadow:8px 10px 0 var(--shadow)}
+.ghost .num{visibility:hidden}
+.ghost.chip{transform:rotate(-4deg) scale(1.08)}
+.mypri{display:inline-flex;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;background:var(--surface)}
+
+/* step 3 */
+.verdict{font-size:clamp(34px,6vw,60px);font-weight:800;line-height:1;max-width:16ch;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:26px}
+@media (max-width:640px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:1/-1}}
+.stats .card{padding:16px 18px}
+.stat{font-family:var(--display);font-weight:800;font-size:clamp(34px,5vw,48px);line-height:1;font-variant-numeric:tabular-nums}
+.statcap{font-size:14px;color:var(--muted);margin-top:6px}
+.shock{background:var(--sun);color:var(--on-sun);border:2px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--shadow);padding:24px 26px;margin-bottom:34px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.shock .ico{width:64px;height:64px;transform:rotate(-8deg)}
+.shock .kick{font-weight:700;font-size:15px;margin-bottom:6px}
+.shock .fact{font-family:var(--display);font-weight:700;font-size:clamp(20px,3vw,27px);line-height:1.2;margin:0}
+.sectitle{font-size:clamp(24px,3.4vw,32px);font-weight:800;margin-bottom:6px}
+.secsub{color:var(--muted);font-size:15px;margin-bottom:18px;max-width:64ch}
+.results{list-style:none;padding:0;margin:0 0 40px;display:grid;gap:10px}
+.res{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;grid-template-areas:"rk ic main v";gap:12px;align-items:start;background:var(--surface);border:2px solid var(--ink);border-radius:16px;padding:14px 16px 14px 10px;box-shadow:3px 3px 0 var(--shadow)}
+.res .rk{grid-area:rk;font-family:var(--display);font-weight:800;font-size:30px;line-height:1;text-align:center;padding-top:4px}
+.res .ico{grid-area:ic;width:44px;height:44px}
+.res .main{grid-area:main;min-width:0}
+.res .nm{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.1}
+.res .meta{font-size:13px;color:var(--muted);margin:3px 0 6px;font-variant-numeric:tabular-nums}
+.res .meta b{font-weight:700}
+.res .fx{font-size:15px;margin:0}
+.res .v{grid-area:v;text-align:right}
+.res .you{font-size:13px;color:var(--muted);margin-bottom:6px;white-space:nowrap}
+.tag{display:inline-block;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;border:2px solid currentColor;white-space:nowrap}
+.tag.good{color:var(--good)} .tag.close{color:var(--close)} .tag.bad{color:var(--bad)}
+.res.good{border-left:8px solid var(--good)} .res.close{border-left:8px solid var(--close)} .res.bad{border-left:8px solid var(--bad)}
+@media (max-width:600px){
+  .res{grid-template-columns:34px 38px minmax(0,1fr);grid-template-areas:"rk ic main" "rk ic v"}
+  .res .ico{width:38px;height:38px}
+  .res .v{text-align:left;display:flex;gap:10px;align-items:center}
+  .res .you{margin:0}
+}
+.play .tug{margin-top:8px}
+.play .side .pct{font-size:clamp(36px,6vw,52px)}
+.live{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:6px}
+.live li{display:grid;grid-template-columns:1.6em minmax(0,9em) 1fr 4.1em;gap:10px;align-items:center;font-size:15px;font-weight:600}
+.live .n{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;font-family:var(--display);font-weight:800}
+.live .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:32px;border-radius:8px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;background-repeat:repeat-x;background-size:32px 32px;background-position:left center;transition:width .3s ease}
+.live .s{font-family:var(--display);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.src{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;padding:0;vertical-align:2px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;opacity:.75;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:12px;line-height:1;cursor:pointer}
+.src::after{content:"";position:absolute;inset:-10px}
+.src:hover,.src[aria-expanded="true"]{opacity:1;background:var(--sun);color:var(--on-sun);border-color:var(--ink)}
+.shock .src{vertical-align:4px}
+.srcpop{position:absolute;z-index:40;width:min(400px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--shadow);padding:14px 16px 8px;font-size:14px;line-height:1.45}
+.srcpop::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.srch{font-family:var(--display);font-weight:800;font-size:16px;margin:0 34px 8px 0}
+.srcl{margin:0;padding:0 0 0 18px}
+.srcl li{margin:0 0 8px}
+.srcl a{color:var(--planet);font-weight:600}
+.playhead{position:relative}
+.info{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:10px;vertical-align:4px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:17px;line-height:1;letter-spacing:0;box-shadow:2px 2px 0 var(--shadow);cursor:pointer}
+.info:hover,.info[aria-expanded="true"]{background:var(--sun);color:var(--on-sun)}
+.pop{position:absolute;top:calc(100% + 10px);left:0;right:0;max-width:640px;z-index:30;background:var(--surface);border:2px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--shadow);padding:18px 20px 8px}
+.pop::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.poptitle{font-family:var(--display);font-weight:800;font-size:20px;margin:0 36px 6px 0}
+.popx{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:14px}
+.popx:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.pop .eq{font-size:clamp(18px,3vw,26px)}
+.live .s small{font-family:var(--body);font-size:.72em;font-weight:700;color:var(--muted)}
+@media (max-width:480px){.live li{grid-template-columns:1.4em minmax(0,6.2em) 1fr 3.9em;gap:8px;font-size:14px}.pop{padding:16px 16px 6px}}
+.eq{font-family:var(--display);font-weight:700;font-size:clamp(20px,3.4vw,30px);overflow-x:auto;white-space:nowrap;margin:4px 0 14px}
+.eq sup{font-size:.55em}
+.small{font-size:14px;color:var(--muted)}
+.small a{color:var(--planet);font-weight:600}
+section > .card + .card{margin-top:24px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
 </head>
 <body>
 <main>
+  <nav class="steps" aria-label="Game steps"><button class="stepbtn" data-s="1"><span class="sn">1</span><span class="sl">Priorities</span></button><span class="sep"></span><button class="stepbtn" data-s="2"><span class="sn">2</span><span class="sl">Guess</span></button><span class="sep"></span><button class="stepbtn" data-s="3"><span class="sn">3</span><span class="sl">Results</span></button></nav>
 
-<!-- STEP 1 -->
-<section id="s1">
-  <p class="step">Step 1 of 3</p>
-  <h1>What matters more to you in a protein?</h1>
-  <p class="lede">Some proteins give your body every amino acid it needs. Some are far easier on the climate. Few do both. Set the balance that matches your priorities.</p>
-  <div class="panel">
-    <div class="balance">
-      <div class="pole q"><span class="pct" id="pq">50%</span>Protein quality<small>Complete, digestible protein</small></div>
-      <div class="pole e"><span class="pct" id="pe">50%</span>The planet<small>Low greenhouse gas emissions</small></div>
+  <!-- STEP 1 -->
+  <section id="s1">
+    <span class="kicker">A game about food, health, and the planet</span>
+    <h1>Which protein <em>wins?</em></h1>
+    <p class="sub">Some proteins are great for your body. Some are easy on the planet. Few are both. Decide what you care about, then see if you can guess how 8 everyday proteins stack up.</p>
+    <div class="parade" id="parade" aria-hidden="true"></div>
+    <ol class="howto">
+      <li class="now"><span>Set your priorities<small>How much do you care about each side?</small></span></li>
+      <li><span>Guess the ranking<small>Drag 8 proteins into order</small></span></li>
+      <li><span>See how you did<small>And what the numbers say</small></span></li>
+    </ol>
+    <div class="card">
+      <h2 class="stephead">What matters more to you?</h2>
+      <p class="stepsub">Slide toward the side you care about more. There's no wrong answer.</p>
+      <div class="tug">
+        <div class="side"><span class="pct q" id="pq">50%</span><span class="nm q">Protein quality</span></div>
+        <span class="vs">vs</span>
+        <div class="side r"><span class="pct p" id="pe">50%</span><span class="nm p">The planet</span></div>
+      </div>
+      <input id="w" type="range" min="0" max="100" step="10" value="50" aria-label="Your priority, from protein quality on the left to the planet on the right">
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="explain">
+        <div class="mini qx">
+          <h3 class="q">Protein quality</h3>
+          <p>Your body needs 9 essential amino acids it can't make itself. This score (called DIAAS) checks how well a protein supplies all 9, after digestion.</p>
+          <p>100 or more means it covers all 9. Cooked peas score 68: per gram of protein, you absorb only 68% of the target amount of the amino acid they're shortest on.<button class="src" data-src="diaas" aria-label="Show sources" aria-expanded="false">i</button></p>
+        </div>
+        <div class="mini px">
+          <h3 class="p">The planet</h3>
+          <p>Greenhouse gas emitted to produce 100 g of protein, from land use and farming through processing, transport, and the store.</p>
+          <p>Measured in kg of CO₂ equivalent, which puts gases like methane on the same scale as carbon dioxide. For scale, 1 kg of CO₂e is about what a typical gas car emits driving 2.5 miles.<button class="src" data-src="ghg" aria-label="Show sources" aria-expanded="false">i</button></p>
+        </div>
+      </div>
     </div>
-    <input id="w" type="range" min="10" max="90" step="10" value="50" aria-label="Your priority: protein quality versus the planet">
-    <p class="hint">Drag left to care more about protein quality, right to care more about the climate.</p>
-  </div>
-  <div class="explain">
-    <div>
-      <h3 class="q">What is protein quality?</h3>
-      <p>Your body needs 9 essential amino acids that it can't make on its own, so they have to come from food. Not every protein supplies all 9 in the amounts you need, and you don't digest every protein equally well.</p>
-      <p>Protein quality is scored with DIAAS, a standard from the UN's Food and Agriculture Organization that accounts for both. A score of 100 or more means the protein covers every essential amino acid. Peas score 73, meaning that per gram of protein, they supply only about 73% of the target amount of the amino acid they're lowest in.</p>
+    <div class="actions"><button class="btn" id="lock">Lock it in and start guessing →</button></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2" hidden>
+    <span class="mypri" id="mypri"></span>
+    <h2 class="task" style="margin-top:14px" id="task">Which protein scores highest for you?</h2>
+    <span class="notlike">Not your favorite foods. Rank them by how well they score on your priorities.</span>
+    <p class="how2">Drag a food into any spot. Drop it on a taken spot and the others make room. On a phone, tap a food to add it, then drag by the dots on the left.</p>
+    <div class="board">
+      <div class="card poolcard">
+        <div class="boardlabel">Proteins <small id="left"></small></div>
+        <div class="pool" id="pool"></div>
+      </div>
+      <div class="card">
+        <div class="boardlabel">Your ranking <small>1 = highest score</small></div>
+        <ol class="list" id="list"></ol>
+      </div>
     </div>
-    <div>
-      <h3 class="e">What counts for the planet?</h3>
-      <p>The greenhouse gas emissions from producing 100 grams of protein, counting everything from land use and farming through processing, transport, and retail. It's measured in kilograms of CO2 equivalent, which puts gases like methane on the same scale as carbon dioxide.</p>
+    <div class="actions">
+      <button class="btn alt" id="back">← Priorities</button>
+      <button class="btn" id="submit" disabled>See how I did →</button>
+      <button class="link" id="clear">Clear my ranking</button>
     </div>
-  </div>
-  <div class="actions"><button class="primary" id="lock">Lock in my priorities</button></div>
-</section>
+  </section>
 
-<!-- STEP 2 -->
-<section id="s2" hidden>
-  <p class="step">Step 2 of 3</p>
-  <h2>Using your priorities, which protein scores highest?</h2>
-  <p class="callout"><b>This isn't about which foods you like best.</b> Rank the 8 proteins by how well you think each one scores on the balance you just set, from highest score (1) to lowest (8).</p>
-  <p class="lede">Tap a food to add it to your ranking, or drag foods into the order you want. Drag a ranked food onto another one to swap their places.</p>
-  <div class="mypri" id="mypri"></div>
-  <div class="rankgrid">
-    <div>
-      <p class="label">Protein sources</p>
-      <div class="pool" id="pool"></div>
+  <!-- STEP 3 -->
+  <section id="s3" hidden>
+    <h2 class="verdict" id="verdict"></h2>
+    <div class="stats">
+      <div class="card"><div class="stat" id="exact"></div><div class="statcap">spot on</div></div>
+      <div class="card"><div class="stat" id="miss"></div><div class="statcap">spots off, on average</div></div>
+      <div class="card"><div class="stat" style="font-size:clamp(24px,3.4vw,32px)" id="split"></div><div class="statcap">your priorities</div></div>
     </div>
-    <div>
-      <p class="label">Your ranking (1 = highest score)</p>
-      <ol class="slots" id="slots"></ol>
+    <div class="shock" id="shock"><span id="shockIcon"></span><div><div class="kick" id="shockKick"></div><p class="fact" id="shockFact"></p></div></div>
+
+    <h3 class="sectitle">The ranking, by our scoring</h3>
+    <p class="secsub">Here's the order our formula gives using the priorities you set, next to where you put each one. A different formula or extra measures like land and water use could change the order, so treat this as one well-sourced answer, not the only one.</p>
+    <p class="tienote" id="tienote" hidden></p>
+    <ol class="results" id="results"></ol>
+
+    <div class="card play">
+      <div class="playhead">
+        <h3 class="sectitle">Now play with the <span style="white-space:nowrap">balance<button class="info" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="How the score is calculated" title="How the score is calculated">i</button></span></h3>
+        <div class="pop" id="infoPop" role="region" aria-label="How the score is calculated" hidden>
+          <button class="popx" id="infoClose" aria-label="Close">✕</button>
+          <h4 class="poptitle">How the score works</h4>
+          <div class="eq" id="eq"></div>
+          <p class="small"><i>Q</i> is protein quality: the food's DIAAS score divided by 100. DIAAS measures how well a protein supplies the 9 essential amino acids your body can't make, after accounting for how much you digest, using the FAO's reference amounts for older children, teens and adults. Anything at 100 or above already covers every essential amino acid, so it's capped at 1; a higher score wouldn't do your body any more good.</p>
+          <p class="small"><i>E</i> is a climate score from greenhouse gas emissions per 100 g of protein, on a log scale: the lowest emitter scores 1 and the highest scores 0. The two are multiplied, so a protein can't make up for a terrible score on one side with a great score on the other.</p>
+          <p class="small">Emissions: Poore and Nemecek (2018) via <a href="https://ourworldindata.org/grapher/ghg-per-protein-poore" target="_blank" rel="noopener">Our World in Data</a>. Protein quality: <a href="https://link.springer.com/article/10.1007/s40279-018-1009-y" target="_blank" rel="noopener">Burd et al. (2019)</a> for beef, pork, chicken and eggs, with casein standing in for cheese; <a href="https://hal.inrae.fr/hal-02946774v1" target="_blank" rel="noopener">Reynaud et al. (2021)</a> for tofu; <a href="https://www.mdpi.com/2072-6643/12/12/3831" target="_blank" rel="noopener">Han et al. (2020)</a> for cooked peas. Nuts use an estimated almond value. Tap any <span class="src" aria-hidden="true" style="cursor:default">i</span> next to a number for the details.</p>
+        </div>
+      </div>
+      <p class="secsub" style="margin-bottom:0">Move the slider and watch the ranking reshuffle. Some proteins hold steady; others swing wildly depending on what you value.</p>
+      <div class="tug">
+        <div class="side"><span class="pct q" id="lq">50%</span><span class="nm q">Protein quality</span></div>
+        <span class="vs">vs</span>
+        <div class="side r"><span class="pct p" id="le">50%</span><span class="nm p">The planet</span></div>
+      </div>
+      <input id="w2" type="range" min="0" max="100" step="10" value="50" aria-label="Explore priorities, from protein quality on the left to the planet on the right">
+      <ol class="live" id="live"></ol>
     </div>
-  </div>
-  <div class="actions">
-    <button class="primary" id="submit" disabled>See how you did</button>
-    <button class="ghost" id="clear">Start ranking over</button>
-    <button class="ghost" id="back">Change priorities</button>
-  </div>
-</section>
 
-<!-- STEP 3 -->
-<section id="s3" hidden>
-  <p class="step">Step 3 of 3</p>
-  <h2 id="verdict"></h2>
-  <div class="scoreline">
-    <div class="stat"><div class="big" id="exact"></div><div class="cap">placed exactly right</div></div>
-    <div class="stat"><div class="big" id="miss"></div><div class="cap">average spots off</div></div>
-  </div>
-
-  <div class="shock" id="shock">
-    <div class="kicker" id="shockKicker"></div>
-    <p class="fact" id="shockFact"></p>
-  </div>
-
-  <div class="panel">
-    <h3>Your guess and our scoring</h3>
-    <p class="small">Compare your ranking with the order produced by the priorities you set. This isn't the only right answer: a different formula, different weights, or extra measures like land and water use could change the order.</p>
-    <div class="slopewrap"><svg id="slope" class="slope" role="img" aria-label="Comparison of your ranking and the actual ranking"></svg></div>
-  </div>
-
-  <div class="panel">
-    <h3>Play with the balance</h3>
-    <p class="small">Move the slider and watch the ranking reshuffle. Notice which proteins hold steady and which swing wildly depending on what you value.</p>
-    <div class="balance" style="margin-top:12px">
-      <div class="pole q"><span class="pct" id="lq" style="font-size:30px">50%</span>Protein quality</div>
-      <div class="pole e"><span class="pct" id="le" style="font-size:30px">50%</span>The planet</div>
-    </div>
-    <input id="w2" type="range" min="10" max="90" step="10" value="50" aria-label="Explore priority: protein quality versus the planet">
-    <ol class="live" id="live"></ol>
-  </div>
-
-  <div class="panel">
-    <h3>How the score works</h3>
-    <div class="eq" id="eq"></div>
-    <p class="small"><i>Q</i> is protein quality: the food's DIAAS score divided by 100. DIAAS measures how well a protein supplies the 9 essential amino acids your body can't make, after accounting for how much you digest. Anything at 100 or above already covers every essential amino acid, so it's capped at 1; a higher score wouldn't do your body any more good. <i>E</i> is a climate score from greenhouse gas emissions per 100 g of protein, on a log scale: the lowest emitter scores 1 and the highest scores 0. The two are multiplied, so a protein can't make up for a terrible score on one side with a great score on the other.</p>
-    <p class="small">Emissions: Poore and Nemecek (2018) via <a href="https://ourworldindata.org/grapher/ghg-per-protein-poore" target="_blank" rel="noopener">Our World in Data</a>. Protein quality: published DIAAS values, see <a href="https://en.wikipedia.org/wiki/Digestible_Indispensable_Amino_Acid_Score" target="_blank" rel="noopener">DIAAS overview</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9654170/" target="_blank" rel="noopener">this review</a>. Cheese and pork DIAAS values are typical estimates for their category.</p>
-  </div>
-
-  <div class="actions">
-    <a class="primary button-link" href="protein-information.html">Explore the protein sources</a>
-    <button class="ghost" id="again">Play again</button>
-  </div>
-</section>
-
+    <div class="actions"><button class="btn alt" id="toGuess">← Back to my ranking</button><button class="btn alt" id="again">Play again</button><a class="btn" href="protein-information.html">Explore the protein sources →</a></div>
+  </section>
 </main>
-<script src="../js/game.js?v=2"></script>
+<div class="srcpop" id="srcPop" role="dialog" aria-label="Sources" hidden><button class="popx" id="srcClose" aria-label="Close">✕</button><div id="srcBody"></div></div>
+<script>
+const DATA = [
+  {name:"Beef", g:49.89, d:1.12,
+   fact:"Beef from beef herds emits about 50 kg of CO₂e for every 100 g of protein, about the same as driving a typical gas car 127 miles. That's nearly 9 times chicken and about 190 times nuts. Its protein is excellent, but no other source here comes close on emissions."},
+  {name:"Cheese", g:10.82, d:1.09,
+   fact:"Cheese emits about 10.8 kg of CO₂e per 100 g of protein, like driving 28 miles: more than pork and nearly twice chicken. It takes about 10 pounds of milk to make 1 pound of cheese, so cheese carries the footprint of all that milk."},
+  {name:"Pork", g:7.61, d:1.14,
+   fact:"Pork emits about 7.6 kg of CO₂e per 100 g of protein, like driving 19 miles: far below beef, but still nearly 4 times tofu."},
+  {name:"Chicken", g:5.70, d:1.08,
+   fact:"Chicken is the lowest-emission meat here at 5.7 kg of CO₂e per 100 g of protein, like driving about 15 miles, and its protein is complete and highly digestible."},
+  {name:"Eggs", g:4.21, d:1.13,
+   fact:"Eggs are the lowest-emission animal protein here at 4.2 kg of CO₂e per 100 g of protein, like driving 11 miles, and their protein quality (113) is among the highest on the list."},
+  {name:"Tofu", g:1.98, d:0.97,
+   fact:"Tofu emits about 2 kg of CO₂e per 100 g of protein, like driving 5 miles: about one twenty-fifth of beef. In a study of real tofu, its protein scored 97, close to complete."},
+  {name:"Peas", g:0.44, d:0.68,
+   fact:"Peas emit about 0.44 kg of CO₂e per 100 g of protein, like driving about 1 mile: less than 1% of beef. But cooked peas' protein is incomplete on its own (68), so they work best alongside other proteins."},
+  {name:"Nuts", g:0.26, d:0.40, est:true,
+   fact:"Nuts emit just 0.26 kg of CO₂e per 100 g of protein, less than a mile of driving, partly because nut trees store carbon as they grow. But their protein quality is the lowest here (an estimated 40), so they drop fast when you care about protein."}
+];
+
+/* ---------- sources behind every number ---------- */
+const MI_PER_KG = 1/0.393; // EPA: 3.93e-4 metric tons CO2e per mile, average gas passenger vehicle
+const miles = g => { const m = g*MI_PER_KG; return m>=10 ? String(Math.round(m)) : String(Math.round(m*10)/10); };
+const SRC = {
+  owid:{n:"Poore & Nemecek (2018), via Our World in Data", u:"https://ourworldindata.org/grapher/ghg-per-protein-poore"},
+  owidTopic:{n:"Our World in Data: Environmental Impacts of Food", u:"https://ourworldindata.org/environmental-impacts-of-food"},
+  epa:{n:"US EPA, Greenhouse Gas Equivalencies Calculator", u:"https://www.epa.gov/energy/ghg-equivalencies-calculator-calculations-and-references"},
+  fao:{n:"FAO (2013), Dietary protein quality evaluation in human nutrition", u:"https://www.fao.org/ag/humannutrition/35978-02317b979a686a57aa4593304ffc17f06.pdf"},
+  burd:{n:"Burd et al. (2019), Sports Medicine, Table 1", u:"https://link.springer.com/article/10.1007/s40279-018-1009-y"},
+  baileyBeef:{n:"Bailey et al. (2020), British Journal of Nutrition", u:"https://doi.org/10.1017/S0007114520000641"},
+  baileyPork:{n:"Bailey et al. (2020), Journal of Nutrition", u:"https://nutrition.ansci.illinois.edu/sites/nutrition.ansci.illinois.edu/files/4.%20Bailey%20et%20al.%2C%20DIAAS%20in%20pork%20protein%2C%20JN%2C%20March%2C%202020.pdf"},
+  reynaud:{n:"Reynaud et al. (2021), Food Chemistry", u:"https://hal.inrae.fr/hal-02946774v1"},
+  vdberg:{n:"van den Berg et al. (2022), Frontiers in Nutrition", u:"https://doi.org/10.3389/fnut.2022.1004754"},
+  han:{n:"Han et al. (2020), Nutrients", u:"https://www.mdpi.com/2072-6643/12/12/3831"},
+  herreman:{n:"Herreman et al. (2020), Food Science & Nutrition", u:"https://pubmed.ncbi.nlm.nih.gov/33133540/"},
+  nmsu:{n:"New Mexico State University Extension, Making Homemade Cheese", u:"https://pubs.nmsu.edu/_e/E216/"},
+  yale:{n:"Yale School of the Environment, on UC Davis almond research", u:"https://environment.yale.edu/news/article/the-other-side-of-almonds-a-light-carbon-footprint"},
+  marvinney:{n:"Marvinney & Kendall (2021), Int. J. Life Cycle Assessment", u:"https://link.springer.com/10.1007/s11367-021-01891-4"},
+  wiki:{n:"Wikipedia, DIAAS table (almonds)", u:"https://en.wikipedia.org/wiki/Digestible_Indispensable_Amino_Acid_Score"},
+  house:{n:"House et al. (2019), Food Science & Nutrition", u:"https://doi.org/10.1002/fsn3.1146"},
+  pistachio:{n:"Bailey & Stein (2020), on pistachio protein", u:"https://nutrition.ansci.illinois.edu/sites/nutrition.ansci.illinois.edu/files/15.%20Bailey%20and%20Stein%2C%20June%2018%2C%202020.pdf"}
+};
+const ghgItem = f => ({b:"Emissions", t:`${f.g.toFixed(f.g<1?2:1)} kg CO₂e per 100 g of protein, a global average across farms worldwide.`, k:"owid"});
+const carItem = f => ({b:"Driving comparison", t:`${f.g.toFixed(f.g<1?2:1)} kg ÷ 0.393 kg CO₂e per mile for an average US gas car ≈ ${miles(f.g)} miles.`, k:"epa"});
+const FOOD_SRC = {
+  Beef:[{b:"Protein quality", t:"112 for adults.", k:"burd"},
+        {b:"Note", t:"Cooking matters: tested beef products ranged from 99 (cooked ground beef) to 130 (medium ribeye).", k:"baileyBeef"}],
+  Cheese:[{b:"Protein quality", t:"Stand-in value of 109. We found no published DIAAS for cheese, so we use casein, the main protein left in cheese once the whey drains off.", k:"burd"},
+          {b:"Milk to cheese", t:"About 10 pounds of milk make 1 pound of cheese; the whey drains away.", k:"nmsu"}],
+  Pork:[{b:"Protein quality", t:"114 for adults.", k:"burd"},
+        {b:"Note", t:"Every pork product tested (loin, ham, bacon) scored above 100.", k:"baileyPork"}],
+  Chicken:[{b:"Protein quality", t:"108 for adults (chicken breast).", k:"burd"}],
+  Eggs:[{b:"Protein quality", t:"113 for adults (boiled egg).", k:"burd"}],
+  Tofu:[{b:"Protein quality", t:"97, measured for tofu in minipigs.", k:"reynaud"},
+        {b:"Uncertainty", t:"Other tofu studies report lower values (an average near 64 on the stricter young-child scale), so tofu's score is less certain.", k:"vdberg"}],
+  Peas:[{b:"Protein quality", t:"68 for adults, cooked peas. Lysine was the amino acid they were shortest on.", k:"han"},
+        {b:"Pairing", t:"Pea protein can raise the combined score when mixed with other plant proteins.", k:"herreman"}],
+  Nuts:[{b:"Protein quality (estimate)", t:"About 40, a widely cited value for almonds. We couldn't find the original study, so treat it as an estimate.", k:"wiki"},
+        {b:"Supporting evidence", t:"Almond protein is limited by lysine, with amino acid scores of 0.49–0.56 even before digestion is counted.", k:"house"},
+        {b:"Nuts vary", t:"Pistachios measured in the 'good' range (75–99) for adults, so not every nut scores this low.", k:"pistachio"},
+        {b:"Why emissions are low", t:"Nut orchards store carbon in their wood and roots over their lifetime.", k:"yale"},
+        {b:"", t:"Poore & Nemecek's data credit tree crops with this land-use benefit.", k:"marvinney"}]
+};
+const SRC_SETS = {
+  diaas:{h:"Where this comes from", items:[
+    {b:"DIAAS", t:"The FAO's protein quality score: the digestible amount of a protein's most-lacking essential amino acid, compared with a reference amount. We use the reference amounts for older children, teens and adults.", k:"fao"},
+    {b:"Peas", t:"Cooked peas scored 68 for adults.", k:"han"}]},
+  ghg:{h:"Where this comes from", items:[
+    {b:"What's counted", t:"Land use change, farming, processing, transport, packaging and retail. Global averages per 100 g of protein.", k:"owidTopic"},
+    {b:"Driving comparison", t:"An average US gas car emits 0.393 kg CO₂e per mile (2022 fleet, 22.8 mpg), so 1 kg ≈ 2.5 miles.", k:"epa"}]},
+  tie:{h:"Why they tie", items:[
+    {b:"Complete protein", t:"Beef 112, pork 114, chicken 108, eggs 113, all 100 or more for adults. Cheese uses casein's 109 as a stand-in.", k:"burd"}]}
+};
+const srcBtn = key => `<button class="src" data-src="${key}" aria-label="Show sources" aria-expanded="false">i</button>`;
+function srcHTML(key){
+  let h, items;
+  if(key.startsWith("food:")){
+    const f = DATA.find(x=>x.name===key.slice(5));
+    h = `Where the ${f.name.toLowerCase()} numbers come from`;
+    items = [ghgItem(f), carItem(f), ...FOOD_SRC[f.name]];
+  } else ({h, items} = SRC_SETS[key]);
+  return `<h4 class="srch">${h}</h4><ul class="srcl">${items.map(it=>`<li>${it.b?`<b>${it.b}:</b> `:""}${it.t} <a href="${SRC[it.k].u}" target="_blank" rel="noopener">${SRC[it.k].n}</a></li>`).join("")}</ul>`;
+}
+const ICONS = {
+  Beef:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3.5 11c0-4.5 4.5-7 9-6.3 4.6.7 8.4 3.4 7.9 7.6-.5 4.4-5 7.4-9.6 6.9C6.6 18.8 3.5 15.4 3.5 11z" fill="#F3DCCF"/><path d="M5 11c0-3.7 3.8-5.6 7.6-5 3.9.6 7 2.8 6.6 6.2-.4 3.6-4.2 6-8 5.6C7.6 17.4 5 14.6 5 11z" fill="#B5473A"/><path d="M8 9.5c2 .5 3 2 5.5 1.5M9 14c1.5-.8 3.5-.6 5 .4" stroke="#D9766A" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="15" cy="11.5" r="2" fill="#F7EEE4"/></svg>',
+  Cheese:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2.5 16.5L20.5 8.5v10h-18z" fill="#E9AE2E"/><path d="M2.5 16.5L20.5 8.5 14 5.5z" fill="#F8D777"/><circle cx="8" cy="16" r="1.4" fill="#C98E1C"/><circle cx="14" cy="13.5" r="1.8" fill="#C98E1C"/><circle cx="17.5" cy="16.5" r="1.1" fill="#C98E1C"/></svg>',
+  Pork:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 6l2.5 4L4 9.5zM19 6l-2.5 4L20 9.5z" fill="#D97C88"/><circle cx="12" cy="13" r="8" fill="#F0A3AC"/><ellipse cx="12" cy="15" rx="4.2" ry="3" fill="#E07F8C"/><ellipse cx="10.4" cy="15" rx=".9" ry="1.3" fill="#8A3B47"/><ellipse cx="13.6" cy="15" rx=".9" ry="1.3" fill="#8A3B47"/><circle cx="9" cy="10.5" r=".9" fill="#5A2A31"/><circle cx="15" cy="10.5" r=".9" fill="#5A2A31"/></svg>',
+  Chicken:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 14.5L5.5 20" stroke="#F4EADF" stroke-width="2.6" stroke-linecap="round"/><circle cx="4.6" cy="19.2" r="1.7" fill="#F4EADF"/><circle cx="6.2" cy="20.9" r="1.7" fill="#F4EADF"/><ellipse cx="14.5" cy="9.5" rx="6.5" ry="5.2" transform="rotate(-40 14.5 9.5)" fill="#C77A33"/><path d="M12 7.5c1.5-1.5 3.5-2 5-1.5" stroke="#E3A35E" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
+  Eggs:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 12.5c-1.5-4 2-8 6-7.5 2-2 6.5-1 7.5 2 3 1.5 3 6.5 0 8.5-.5 3.5-5 5-8 3.5-3.5 1-7-2.5-5.5-6.5z" fill="#FBF7EE" stroke="#B9A889" stroke-width="1"/><circle cx="12.5" cy="11.5" r="3.6" fill="#F2B21F"/><circle cx="11.4" cy="10.4" r="1" fill="#F9D772"/></svg>',
+  Tofu:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 9l8-4 8 4-8 4z" fill="#FBF5E6" stroke="#B9A889" stroke-width="1" stroke-linejoin="round"/><path d="M4 9v7.5l8 4V13z" fill="#EADFC4" stroke="#B9A889" stroke-width="1" stroke-linejoin="round"/><path d="M20 9v7.5l-8 4V13z" fill="#DCCFAF" stroke="#B9A889" stroke-width="1" stroke-linejoin="round"/></svg>',
+  Peas:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2.5 15c3-6 12-10 19-8-1.5 6.5-11 11-19 8z" fill="#4F8A35"/><circle cx="8" cy="13.2" r="2.3" fill="#9BCB5B"/><circle cx="12.6" cy="11.4" r="2.4" fill="#9BCB5B"/><circle cx="17" cy="9.6" r="2.2" fill="#9BCB5B"/><path d="M21.5 7l1-2" stroke="#4F8A35" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  Nuts:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.5c4 3 6.5 7 6.5 11a6.5 6.5 0 0 1-13 0c0-4 2.5-8 6.5-11z" fill="#A86B3C"/><path d="M10 8.5c-.7 2-.8 4-.3 6M13.5 7.5c.6 2.5.7 5 .1 7.5M11.8 16.5v2" stroke="#7E4C26" stroke-width="1" fill="none" stroke-linecap="round"/></svg>'
+};
+const ICON_URL = Object.fromEntries(Object.entries(ICONS).map(([k,v])=>[k,"data:image/svg+xml,"+encodeURIComponent(v)]));
+const icon = (n,cls="ico") => `<img class="${cls}" src="${ICON_URL[n]}" alt="" aria-hidden="true" draggable="false">`;
+const GRIP = '<svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="4" r="1.7"/><circle cx="9" cy="4" r="1.7"/><circle cx="3" cy="10" r="1.7"/><circle cx="9" cy="10" r="1.7"/><circle cx="3" cy="16" r="1.7"/><circle cx="9" cy="16" r="1.7"/></g></svg>';
+const N = DATA.length;
+
+const gMin = Math.min(...DATA.map(x=>x.g)), gMax = Math.max(...DATA.map(x=>x.g));
+const Q = d => Math.min(d,1);
+const E = g => Math.max(1 - Math.log(g/gMin)/Math.log(gMax/gMin), 0.02);
+const score = (x,w) => 100*Math.pow(Q(x.d),w)*Math.pow(E(x.g),1-w);
+function ranked(w){
+  const r = DATA.map(x=>({...x,s:score(x,w)})).sort((a,b)=>b.s-a.s);
+  for(let i=0;i<r.length;){
+    let j=i; while(j+1<r.length && Math.abs(r[j+1].s-r[i].s)<1e-6) j++;
+    for(let k=i;k<=j;k++){ r[k].lo=i; r[k].hi=j; }
+    i=j+1;
+  }
+  return r;
+}
+const rankLabel = r => r.hi>r.lo ? `${r.lo+1}–${r.hi+1}` : `${r.lo+1}`;
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const st = {w:0.5, slots:Array(N).fill(null), pool:shuffle(DATA.map(x=>x.name)), step:1};
+const pct = v => Math.round(v*100)+"%";
+const full = () => st.slots.every(Boolean);
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- navigation ---------- */
+function updateNav(){
+  document.querySelectorAll(".stepbtn").forEach(b=>{
+    const n = +b.dataset.s;
+    if(n===st.step) b.setAttribute("aria-current","step"); else b.removeAttribute("aria-current");
+    b.disabled = n===3 && !full();
+    b.title = b.disabled ? "Fill all 8 spots to see your results" : "";
+  });
+}
+function go(n){
+  if(window.closeSrc) closeSrc();
+  if(n===3 && !full()) return;
+  if(n===2) enterGuess();
+  if(n===3) reveal();
+  st.step = n;
+  ["s1","s2","s3"].forEach((s,i)=>$(s).hidden = i+1!==n);
+  updateNav();
+  window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"});
+}
+document.querySelectorAll(".stepbtn").forEach(b=>b.addEventListener("click", ()=>go(+b.dataset.s)));
+
+/* ---------- step 1 ---------- */
+$("parade").innerHTML = DATA.map(x=>icon(x.name)).join("");
+function syncW(){
+  const planet = +$("w").value/100; st.w = 1-planet;
+  $("pq").textContent = pct(st.w); $("pe").textContent = pct(planet);
+  $("w").setAttribute("aria-valuetext", `${pct(st.w)} protein quality, ${pct(planet)} planet`);
+  $("hint").textContent = st.w===1 ? "All in on protein quality: the planet won't count at all." :
+    st.w===0 ? "All in on the planet: protein quality won't count at all." : "";
+}
+$("w").addEventListener("input", syncW);
+$("lock").addEventListener("click", ()=>go(2));
+
+/* ---------- step 2: 8 fixed spots ---------- */
+function enterGuess(){
+  $("mypri").innerHTML = `Your priorities: <span class="q">${pct(st.w)} protein quality</span> · <span class="p">${pct(1-st.w)} planet</span>`;
+  $("task").textContent = "With your priorities, which protein scores highest?";
+  renderRank();
+}
+// put name at spot k; if taken, push neighbors toward the nearest empty spot
+function insertAt(arr, name, k){
+  const a=[...arr];
+  if(a[k]==null){ a[k]=name; return a; }
+  for(let j=k+1;j<a.length;j++) if(a[j]==null){ for(let t=j;t>k;t--) a[t]=a[t-1]; a[k]=name; return a; }
+  for(let j=k-1;j>=0;j--) if(a[j]==null){ for(let t=j;t<k;t++) a[t]=a[t+1]; a[k]=name; return a; }
+  return a;
+}
+let suppressClick = false;
+function rowEl(name, i, slots){
+  const li = document.createElement("li");
+  li.className = "row"; li.dataset.name = name;
+  li.innerHTML = `<span class="grip" title="Drag to move">${GRIP}</span><span class="num"></span>${icon(name)}<span class="nm">${name}</span>
+    <span class="ctrls">
+      <button class="ctrl" data-a="up" ${i===0?"disabled":""} aria-label="Move ${name} up">▲</button>
+      <button class="ctrl" data-a="down" ${i===slots.length-1?"disabled":""} aria-label="Move ${name} down">▼</button>
+      <button class="ctrl" data-a="rm" aria-label="Remove ${name}">✕</button>
+    </span>`;
+  return li;
+}
+function renderList(slots, phName){
+  const list = $("list");
+  const before = new Map([...list.querySelectorAll(".row")].map(r=>[r.dataset.name, r.getBoundingClientRect().top]));
+  list.innerHTML = "";
+  const firstEmpty = slots.indexOf(null);
+  slots.forEach((n,i)=>{
+    let li;
+    if(n){
+      li = rowEl(n,i,slots);
+      if(n===phName) li.classList.add("ph");
+      else if(!phName){
+        li.addEventListener("pointerdown", e=>startDrag(e,"row",n,li));
+        li.querySelectorAll(".ctrl").forEach(btn=>btn.addEventListener("click", ()=>moveBy(i, btn.dataset.a)));
+      }
+    } else {
+      li = document.createElement("li"); li.className="empty";
+      li.innerHTML = `<span></span><span class="num"></span><span>${i===firstEmpty && !phName ? "Drop a protein here" : ""}</span>`;
+    }
+    list.appendChild(li);
+  });
+  if(reduceMotion) return;
+  list.querySelectorAll(".row:not(.ph)").forEach(r=>{
+    const t = before.get(r.dataset.name); if(t==null) return;
+    const d = t - r.getBoundingClientRect().top; if(!d) return;
+    r.style.transition="none"; r.style.transform=`translateY(${d}px)`;
+    requestAnimationFrame(()=>{ r.style.transition="transform .18s ease"; r.style.transform=""; });
+  });
+}
+function moveBy(i, a){
+  const s = st.slots; let j = i;
+  if(a==="up"){ j=i-1; [s[j],s[i]]=[s[i],s[j]]; }
+  else if(a==="down"){ j=i+1; [s[j],s[i]]=[s[i],s[j]]; }
+  else s[i]=null;
+  renderRank();
+  if(a!=="rm"){ const row=$("list").children[j]; const t=row && (row.querySelector(`.ctrl[data-a="${a}"]:not([disabled])`)||row.querySelector(".ctrl:not([disabled])")); if(t) t.focus(); }
+}
+function renderRank(){
+  const placed = st.slots.filter(Boolean);
+  const left = st.pool.filter(n=>!placed.includes(n));
+  const pool = $("pool"); pool.innerHTML = "";
+  $("left").textContent = left.length ? `${left.length} left` : "";
+  if(!left.length) pool.innerHTML = `<span class="poolempty">All placed. Check your order, then hit the button below.</span>`;
+  left.forEach(n=>{
+    const b = document.createElement("button");
+    b.className = "chip"; b.dataset.name = n; b.innerHTML = icon(n)+n;
+    b.setAttribute("aria-label", `Add ${n} to the first open spot`);
+    b.addEventListener("click", ()=>{ if(suppressClick) return;
+      const k = st.slots.indexOf(null); if(k<0) return; st.slots[k]=n; renderRank();
+      const nx = $("pool").querySelector(".chip"); (nx||$("submit")).focus(); });
+    b.addEventListener("pointerdown", e=>startDrag(e,"chip",n,b));
+    pool.appendChild(b);
+  });
+  renderList(st.slots, null);
+  $("submit").disabled = !full();
+  updateNav();
+}
+
+let drag = null;
+function startDrag(e, kind, name, el){
+  if(e.button!==0 || e.target.closest(".ctrl")) return;
+  if(kind==="row" && e.pointerType!=="mouse" && !e.target.closest(".grip")) return;
+  if(kind==="chip" && e.pointerType==="touch") return;
+  drag = {kind,name,el,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,started:false,target:null};
+  if(kind==="row" && e.pointerType!=="mouse") e.preventDefault();
+}
+function beginDrag(){
+  const r = drag.el.getBoundingClientRect();
+  drag.ox = drag.x0 - r.left; drag.oy = drag.y0 - r.top;
+  const g = drag.el.cloneNode(true);
+  g.classList.add("ghost"); g.style.width = r.width+"px"; g.style.left = r.left+"px"; g.style.top = r.top+"px";
+  document.body.appendChild(g); drag.ghost = g;
+  const L = $("list").getBoundingClientRect();
+  drag.spots = [...$("list").children].map(c=>{ const b=c.getBoundingClientRect(); return {top:b.top-L.top, bottom:b.bottom-L.top}; });
+  drag.base = st.slots.map(n => n===drag.name ? null : n);
+  if(drag.kind==="row"){ drag.target = st.slots.indexOf(drag.name); renderList(insertAt(drag.base, drag.name, drag.target), drag.name); }
+  else drag.el.classList.add("src");
+  document.body.classList.add("dragging");
+  drag.started = true;
+  requestAnimationFrame(autoScroll);
+}
+function spotAt(y){
+  const top = $("list").getBoundingClientRect().top, rel = y - top, sp = drag.spots;
+  if(rel < sp[0].top) return 0;
+  for(let i=0;i<sp.length;i++){ const next = sp[i+1]; if(!next || rel < (sp[i].bottom + next.top)/2) return i; }
+  return sp.length-1;
+}
+function updateDrag(){
+  const {x,y} = drag;
+  drag.ghost.style.left = (x-drag.ox)+"px"; drag.ghost.style.top = (y-drag.oy)+"px";
+  const L = $("list").getBoundingClientRect();
+  const inside = x>L.left-80 && x<L.right+80 && y>L.top-60 && y<L.bottom+60;
+  let k = null;
+  if(drag.kind==="row" || inside) k = spotAt(y);
+  $("list").classList.toggle("over", drag.kind==="chip" && inside);
+  if(k===drag.target) return;
+  drag.target = k;
+  renderList(k==null ? drag.base : insertAt(drag.base, drag.name, k), drag.name);
+}
+function autoScroll(){
+  if(!drag || !drag.started) return;
+  const m=80, y=drag.y;
+  if(y<m) window.scrollBy(0, -Math.ceil((m-y)/5));
+  else if(y>innerHeight-m) window.scrollBy(0, Math.ceil((y-(innerHeight-m))/5));
+  updateDrag();
+  requestAnimationFrame(autoScroll);
+}
+window.addEventListener("pointermove", e=>{
+  if(!drag) return;
+  drag.x=e.clientX; drag.y=e.clientY;
+  if(!drag.started){ if(Math.hypot(drag.x-drag.x0, drag.y-drag.y0) < 6) return; beginDrag(); }
+  e.preventDefault();
+  updateDrag();
+}, {passive:false});
+function endDrag(cancel){
+  if(!drag) return;
+  const d = drag; drag = null;
+  if(!d.started) return;
+  suppressClick = true; setTimeout(()=>suppressClick=false, 0);
+  d.ghost.remove(); document.body.classList.remove("dragging"); $("list").classList.remove("over");
+  if(!cancel && d.target!=null) st.slots = insertAt(d.base, d.name, d.target);
+  renderRank();
+}
+window.addEventListener("pointerup", ()=>endDrag(false));
+window.addEventListener("pointercancel", ()=>endDrag(true));
+document.addEventListener("touchmove", e=>{ if(drag && drag.started) e.preventDefault(); }, {passive:false});
+
+$("clear").onclick = ()=>{ st.slots=Array(N).fill(null); renderRank(); };
+$("back").onclick = ()=>go(1);
+$("submit").onclick = ()=>go(3);
+
+/* ---------- step 3 ---------- */
+function reveal(){
+  const rows = ranked(st.w).map(x=>{
+    const you = st.slots.indexOf(x.name);
+    const off = you<x.lo ? you-x.lo : you>x.hi ? you-x.hi : 0;
+    return {...x, you, off};
+  }).sort((a,b)=> a.lo-b.lo || a.you-b.you);
+  const exact = rows.filter(r=>r.off===0).length;
+  const avg = rows.reduce((a,r)=>a+Math.abs(r.off),0)/rows.length;
+  const ties = rows.filter(r=>r.hi>r.lo);
+  $("tienote").hidden = !ties.length;
+  if(ties.length){
+    const names = ties.map(r=>r.name);
+    const list = names.slice(0,-1).join(", ")+" and "+names[names.length-1];
+    $("tienote").innerHTML = `${list} all score the same with your priorities, so any order among them counts as spot on.` +
+      (st.w===1 ? " With 100% on protein quality, the planet doesn't count, and every one of them has complete protein." : "") + srcBtn("tie");
+  }
+  $("exact").textContent = `${exact}/${N}`;
+  $("miss").textContent = avg.toFixed(1);
+  $("split").innerHTML = `<span class="q">${pct(st.w)}</span> / <span class="p">${pct(1-st.w)}</span>`;
+  $("verdict").textContent = exact===N ? "Perfect score. You nailed every spot." :
+    avg<=1 ? "So close. You know your proteins." :
+    avg<=2 ? "Not bad, with a few surprises." : "Bet you didn't see that coming.";
+  const worst = [...rows].sort((a,b)=>Math.abs(b.off)-Math.abs(a.off))[0];
+  const hero = worst.off===0 ? rows.find(r=>r.name==="Beef") : worst;
+  $("shockIcon").innerHTML = icon(hero.name);
+  $("shockKick").textContent = worst.off===0 ? "Did you know?" :
+    `Biggest surprise: you put ${hero.name} at #${hero.you+1}. Our scoring puts it at #${rankLabel(hero)}${hero.hi>hero.lo?" (tied)":""}.`;
+  $("shockFact").innerHTML = hero.fact + srcBtn("food:"+hero.name);
+  $("results").innerHTML = rows.map(r=>{
+    const off = r.off, a = Math.abs(off);
+    const cls = a===0 ? "good" : a===1 ? "close" : "bad";
+    const tag = a===0 ? "Spot on" : `${a} spot${a>1?"s":""} too ${off>0?"low":"high"}`;
+    const q = Math.round(r.d*100);
+    return `<li class="res ${cls}"><span class="rk">${r.lo+1}</span>${icon(r.name)}
+      <div class="main"><div class="nm">${r.name}${r.hi>r.lo?`<span class="tiechip">Tied #${rankLabel(r)}</span>`:""}</div>
+        <div class="meta">Protein quality <b>${q}${r.d>=1?" (complete)":"/100"}${r.est?" est.":""}</b> · <b>${r.g.toFixed(r.g<1?2:1)}</b> kg CO₂e per 100 g protein · ≈ <b>${miles(r.g)}</b> miles of driving</div>
+        <p class="fx">${r.fact}${srcBtn("food:"+r.name)}</p></div>
+      <div class="v"><div class="you">You said #${r.you+1}</div><span class="tag ${cls}">${tag}</span></div></li>`;
+  }).join("");
+  $("w2").value = Math.round((1-st.w)*100); renderLive();
+}
+function renderLive(){
+  const w = 1 - $("w2").value/100;
+  $("lq").textContent = pct(w); $("le").textContent = pct(1-w);
+  $("w2").setAttribute("aria-valuetext", `${pct(w)} protein quality, ${pct(1-w)} planet`);
+  $("live").innerHTML = ranked(w).map(x=>`<li><span class="n">${x.lo+1}</span><span class="nm">${x.name}${x.hi>x.lo?'<span class="tie">tied</span>':''}</span><span class="bar"><i style="width:${x.s.toFixed(1)}%;background-image:url('${ICON_URL[x.name]}')"></i></span><span class="s">${Math.round(x.s)}<small>/100</small></span></li>`).join("");
+  $("eq").innerHTML = `Score = 100 × <i>Q</i><sup class="q">${w.toFixed(1)}</sup> × <i>E</i><sup class="p">${(1-w).toFixed(1)}</sup>`;
+}
+$("w2").addEventListener("input", renderLive);
+(()=>{
+  const pop=$("srcPop"), body=$("srcBody"); let cur=null, pinned=false, t=null;
+  const place=b=>{ const r=b.getBoundingClientRect(), w=pop.offsetWidth, vw=document.documentElement.clientWidth;
+    pop.style.left=(Math.max(12, Math.min(r.left-14, vw-w-12))+window.scrollX)+"px"; pop.style.top=(r.bottom+8+window.scrollY)+"px"; };
+  const open=b=>{ clearTimeout(t); if(cur && cur!==b) cur.setAttribute("aria-expanded","false"); cur=b; body.innerHTML=srcHTML(b.dataset.src); pop.hidden=false; place(b); b.setAttribute("aria-expanded","true"); };
+  const close=()=>{ clearTimeout(t); pop.hidden=true; pinned=false; if(cur) cur.setAttribute("aria-expanded","false"); cur=null; };
+  window.closeSrc=close;
+  document.addEventListener("pointerover",e=>{ if(e.pointerType!=="mouse") return; const b=e.target.closest("button.src"); if(b && !(pinned && cur!==b)) open(b); });
+  document.addEventListener("pointerout",e=>{ if(e.pointerType!=="mouse" || pinned || !cur) return; if(!e.target.closest("button.src,#srcPop")) return;
+    const to=e.relatedTarget; if(to && (to===cur || cur.contains(to) || pop.contains(to))) return; t=setTimeout(close,220); });
+  pop.addEventListener("pointerenter",()=>clearTimeout(t));
+  document.addEventListener("click",e=>{ const b=e.target.closest("button.src"); if(!b) return;
+    if(pinned && cur===b){ close(); return; } open(b); pinned=true; if(e.detail===0){ const a=pop.querySelector("a"); if(a) a.focus(); } });
+  document.addEventListener("pointerdown",e=>{ if(!pop.hidden && !pop.contains(e.target) && !e.target.closest("button.src")) close(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !pop.hidden){ const b=cur; close(); if(b) b.focus(); } });
+  $("srcClose").addEventListener("click",()=>{ const b=cur; close(); if(b) b.focus(); });
+  window.addEventListener("resize",()=>{ if(cur && !pop.hidden) place(cur); });
+})();
+(()=>{
+  const btn=$("infoBtn"), pop=$("infoPop"); let pinned=false, t=null;
+  const set=open=>{ clearTimeout(t); pop.hidden=!open; btn.setAttribute("aria-expanded", String(open)); if(!open) pinned=false; };
+  const enter=e=>{ if(e.pointerType==="mouse"){ clearTimeout(t); if(pop.hidden) set(true); } };
+  const leave=e=>{ if(e.pointerType==="mouse" && !pinned){ clearTimeout(t); t=setTimeout(()=>set(false),220); } };
+  [btn,pop].forEach(el=>{ el.addEventListener("pointerenter",enter); el.addEventListener("pointerleave",leave); });
+  btn.addEventListener("click",()=>{ if(pinned) set(false); else { set(true); pinned=true; } });
+  $("infoClose").addEventListener("click",()=>{ set(false); btn.focus(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !pop.hidden){ set(false); btn.focus(); } });
+  document.addEventListener("pointerdown",e=>{ if(!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) set(false); });
+})();
+$("toGuess").onclick = ()=>go(2);
+$("again").onclick = ()=>{ st.slots=Array(N).fill(null); st.pool=shuffle(DATA.map(x=>x.name)); $("w").value=50; syncW(); go(1); };
+syncW(); updateNav();
+</script>
 </body>
 </html>

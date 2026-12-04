@@ -1,0 +1,37 @@
+.guide-selection{padding-top:clamp(28px,6vh,64px)}
+.guide-selection .guide-header{padding-bottom:10px}
+.guide-selection .guide-header h1{max-width:none}
+.guide-cards{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(8px,2vw,20px);
+  margin:20px auto 0;
+}
+.guide-card{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--ink);
+  font-family:var(--display);
+  font-size:clamp(15px,2vw,20px);
+  font-weight:800;
+}
+.guide-card img{
+  display:block;
+  width:100%;
+  max-width:220px;
+  aspect-ratio:3 / 4;
+  object-fit:contain;
+}
+.guide-card:focus-visible{outline-offset:5px}
+.guide-selection-hint{min-height:1.5em;margin:20px 0 0;color:var(--muted);font-weight:600}
+.guide-selection-actions{margin-top:16px}
+.guide-selection-actions .primary{color:var(--on-sun)}
+@media(max-width:600px){
+  .guide-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:440px}
+}

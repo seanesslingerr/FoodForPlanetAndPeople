@@ -1,4 +1,5 @@
 const FINAL_SCORE = 341.46;
+const PROTEIN_ITEM_REVEAL_DELAY_MS = 1000;
 const classes = Array.from(
     {length: 4},
     (_, index) => FINAL_SCORE * (index + 1) / 4
@@ -8,6 +9,80 @@ const half_classes = Array.from(
     {length: 8},
     (_, index) => FINAL_SCORE * (index + 1) / 8
 );
+const PROTEIN_ITEM_CONFIG = {
+    Beef: {
+        file: "cow/cow.png",
+        itemWidth: "47cqw",
+        poofWidth: "44.8cqw",
+        centerX: "47cqw",
+        centerY: "73%",
+        poofOffsetX: -2.4,
+        poofOffsetY: -0.52
+    },
+    Chicken: {
+        file: "chicken.png",
+        itemWidth: "60cqw",
+        poofWidth: "23.8cqw",
+        centerX: "calc(37cqw + 25px)",
+        centerY: "calc(58% - 25px)",
+        poofOffsetX: -1.92,
+        poofOffsetY: 2.64
+    },
+    Dairy: {
+        file: "milk.png",
+        itemWidth: "35cqw",
+        poofWidth: "36.4cqw",
+        centerX: "calc(37cqw + 25px)",
+        centerY: "calc(58% - 25px)",
+        poofOffsetX: -0.45,
+        poofOffsetY: -0.87
+    },
+    Eggs: {
+        file: "eggs.png",
+        itemWidth: "19cqw",
+        poofWidth: "21cqw",
+        centerX: "calc(37cqw + 25px)",
+        centerY: "calc(58% - 25px)",
+        poofOffsetX: -0.55,
+        poofOffsetY: 0.44
+    },
+    Legumes: {
+        file: "legumes.png",
+        itemWidth: "30cqw",
+        poofWidth: "22.4cqw",
+        centerX: "calc(37cqw + 25px)",
+        centerY: "calc(58% - 25px)",
+        poofOffsetX: -0.3,
+        poofOffsetY: 0.68
+    },
+    Nuts: {
+        file: "nuts.png",
+        itemWidth: "19cqw",
+        poofWidth: "21cqw",
+        centerX: "calc(37cqw + 25px)",
+        centerY: "calc(58% - 25px)",
+        poofOffsetX: -0.72,
+        poofOffsetY: -0.17
+    },
+    Pork: {
+        file: "pig.png",
+        itemWidth: "38cqw",
+        poofWidth: "29.4cqw",
+        centerX: "41cqw",
+        centerY: "77%",
+        poofOffsetX: -1.06,
+        poofOffsetY: 1.44
+    },
+    Tofu: {
+        file: "tofu.png",
+        itemWidth: "29cqw",
+        poofWidth: "21cqw",
+        centerX: "calc(37cqw + 25px)",
+        centerY: "calc(58% - 25px)",
+        poofOffsetX: -0.1,
+        poofOffsetY: 0.66
+    }
+};
 
 function getClassIndex(score, thresholds, maxIndex) {
     return Math.min(
@@ -55,7 +130,7 @@ class Character {
 
         const showFrame = () => {
             const file = String(this.frame).padStart(2, "0");
-            sprite.src = `${this.image_path}/walk_${file}.png`;
+            sprite.src = `${this.image_path}/walk forward/${file}.png`;
             this.frame = this.frame % 4 + 1;
         };
 
@@ -187,6 +262,9 @@ class Game {
         this.character = character;
         this.tree = tree;
         this.backdrop = backdrop;
+        this.protein_item = document.getElementById("protein-item");
+        this.protein_poof = document.getElementById("protein-poof");
+        this.protein_poof_sequence = 0;
         this.dialogue_index = 0;
         this.proteins = {
             Beef: 4,
@@ -204,9 +282,11 @@ class Game {
         this.awaiting_input = false;
         this.finished = false;
         this.pending_transition = null;
+        this.end_choice_handled = false;
     }
 
     async start_game() {
+        this.hideProteinItem();
         this.backdrop.set_index(
             this.character.get_class_index(classes, this.backdrop.images.length - 1)
         );
@@ -258,11 +338,14 @@ class Game {
     }
 
     async walkToCategory(index) {
+        this.hideProteinItem();
         document.getElementById("dialogue").hidden = true;
         await this.character.walk(2);
         this.category_index = index;
         this.dialogue_index = 1;
-        this.character.say(`${this.protein_order[index]}/01.png`);
+        const protein = this.protein_order[index];
+        this.character.say(`${protein}/01.png`);
+        await this.showProteinItemAfterDialogue(protein);
     }
 
     async walkAndShowNextLine(protein) {
@@ -274,6 +357,7 @@ class Game {
     }
 
     async applyProteinChoice(deltaKg) {
+        this.hideProteinItem();
         this.awaiting_input = false;
         const nextScore = Math.max(
             0,
@@ -310,7 +394,7 @@ class Game {
                 this.character.walk(4),
                 this.tree.change(treeShift)
             ]);
-            this.showNextCategory(nextCategoryIndex);
+            await this.showNextCategory(nextCategoryIndex);
             return;
         }
 
@@ -339,19 +423,216 @@ class Game {
         }
     }
 
-    showNextCategory(index) {
+    async showNextCategory(index) {
         if (index < this.protein_order.length) {
             this.category_index = index;
             this.dialogue_index = 1;
-            this.character.say(`${this.protein_order[index]}/01.png`);
+            const protein = this.protein_order[index];
+            this.character.say(`${protein}/01.png`);
+            await this.showProteinItemAfterDialogue(protein);
         } else {
             this.finish();
         }
     }
 
     finish() {
+        this.hideProteinItem();
         this.finished = true;
-        this.screen.setAttribute("aria-label", "Story complete.");
+        this.screen.setAttribute("aria-label", "Story complete. Choose whether to adjust your choices.");
+        const endingLine = String(11 - this.backdrop.index).padStart(2, "0");
+        this.character.say(`Character lines/${endingLine}.png`);
+        window.setTimeout(() => this.showEndChoices(), 2000);
+    }
+
+    showEndChoices() {
+        if (this.end_choice_handled || document.getElementById("end-choice-buttons")) {
+            return;
+        }
+
+        const choices = document.createElement("div");
+        choices.id = "end-choice-buttons";
+        choices.setAttribute("role", "group");
+        choices.setAttribute("aria-label", "Would you like to adjust your choices?");
+
+        for (const choice of [
+            {id: "yes", label: "Yes", normal: "Yes.png", hover: "hover_yes.png"},
+            {id: "no", label: "No", normal: "No.png", hover: "hover_no.png"}
+        ]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.setAttribute("aria-label", choice.label);
+            const image = document.createElement("img");
+            image.src = `assets/text/Buttons/${choice.normal}`;
+            image.alt = "";
+            button.appendChild(image);
+
+            const showHoverImage = () => {
+                image.src = `assets/text/Buttons/${choice.hover}`;
+            };
+            const showNormalImage = () => {
+                image.src = `assets/text/Buttons/${choice.normal}`;
+            };
+            button.addEventListener("pointerenter", showHoverImage);
+            button.addEventListener("pointerleave", showNormalImage);
+            button.addEventListener("focus", showHoverImage);
+            button.addEventListener("blur", showNormalImage);
+            button.addEventListener("click", () => this.resolveEndChoice(choice.id));
+            choices.appendChild(button);
+        }
+
+        this.screen.appendChild(choices);
+        choices.querySelector("button").focus();
+    }
+
+    resolveEndChoice(choice) {
+        if (this.end_choice_handled) {
+            return;
+        }
+        this.end_choice_handled = true;
+
+        const choices = document.getElementById("end-choice-buttons");
+        if (choices) {
+            choices.remove();
+        }
+
+        if (choice === "yes") {
+            document.getElementById("dialogue").hidden = true;
+            this.showChoiceReview();
+        } else {
+            const continueButton = this.createContinueButton();
+            this.appendContinueButton(continueButton);
+            this.revealContinueButton(continueButton);
+        }
+    }
+
+    showChoiceReview() {
+        const startingScore = this.character.get_score();
+        const startingChoices = {...proteinChoices};
+        showCombinedProteinSliders(choices => {
+            const change = Object.entries(proteinBaselines).reduce(
+                (total, [protein, baseline]) => {
+                    const initialAmount = startingChoices[protein] ?? 0;
+                    const selectedAmount = choices[protein] ?? 0;
+                    return total +
+                        (selectedAmount - initialAmount) * baseline.kgPer100g / 100;
+                },
+                0
+            );
+            const score = Math.max(0, Math.min(FINAL_SCORE, startingScore + change));
+            this.character.set_score(score);
+
+            this.backdrop.set_index(
+                this.character.get_class_index(classes, this.backdrop.images.length - 1)
+            );
+            this.tree.set_index(
+                this.character.get_class_index(half_classes, this.tree.images.length - 1)
+            );
+            this.backdrop.display();
+            this.tree.display();
+        });
+
+        const continueButton = this.createContinueButton();
+        continueButton.hidden = true;
+        this.appendContinueButton(continueButton);
+        window.setTimeout(() => {
+            if (continueButton.isConnected) {
+                this.revealContinueButton(continueButton);
+            }
+        }, 2000);
+    }
+
+    createContinueButton() {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "journey-continue";
+        button.textContent = "Continue our journey";
+        button.addEventListener("click", () => {
+            window.location.href = "html/protein-ranking-game.html";
+        });
+        return button;
+    }
+
+    appendContinueButton(button) {
+        const parent = this.screen.parentElement;
+        const anchor = parent && parent.classList.contains("game-stage")
+            ? parent
+            : this.screen;
+        anchor.insertAdjacentElement("afterend", button);
+    }
+
+    async showProteinItemAfterDialogue(protein) {
+        await new Promise(resolve => {
+            window.setTimeout(resolve, PROTEIN_ITEM_REVEAL_DELAY_MS);
+        });
+        await this.poofProtein(protein);
+    }
+
+    async poofProtein(protein) {
+        const sequence = ++this.protein_poof_sequence;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const itemImage = PROTEIN_ITEM_CONFIG[protein];
+        const frames = reducedMotion
+            ? [4, 8]
+            : Array.from({length: 8}, (_, index) => index + 1);
+        const frameDuration = reducedMotion ? 80 : 85;
+
+        this.protein_item.style.setProperty("--protein-item-width", itemImage.itemWidth);
+        this.protein_poof.style.setProperty("--protein-poof-width", itemImage.poofWidth);
+        this.protein_item.style.setProperty("--protein-item-center-x", itemImage.centerX);
+        this.protein_item.style.setProperty("--protein-item-center-y", itemImage.centerY);
+        const poofCenter = (center, offset) =>
+            `calc(${center} ${offset < 0 ? "-" : "+"} ${Math.abs(offset)}cqw)`;
+        this.protein_poof.style.setProperty(
+            "--protein-poof-center-x",
+            poofCenter(itemImage.centerX, itemImage.poofOffsetX)
+        );
+        this.protein_poof.style.setProperty(
+            "--protein-poof-center-y",
+            poofCenter(itemImage.centerY, itemImage.poofOffsetY)
+        );
+        this.protein_item.classList.remove("is-visible");
+        this.protein_poof.classList.remove("is-fading", "is-visible");
+        this.protein_poof.src = `assets/poof/${frames[0]}.png`;
+        this.protein_poof.classList.add("is-visible");
+
+        for (let index = 0; index < frames.length; index++) {
+            const frame = frames[index];
+            if (sequence !== this.protein_poof_sequence) {
+                return;
+            }
+            if (index > 0) {
+                this.protein_poof.src = `assets/poof/${frame}.png`;
+            }
+            if (frame === 4) {
+                this.protein_item.src = `assets/protein-images/${itemImage.file}`;
+                this.protein_item.classList.add("is-visible");
+            }
+            const holdDuration = frame === 4 && !reducedMotion
+                ? 300
+                : frameDuration;
+            await new Promise(resolve => window.setTimeout(resolve, holdDuration));
+        }
+
+        if (sequence !== this.protein_poof_sequence) {
+            return;
+        }
+        this.protein_poof.classList.add("is-fading");
+        await new Promise(resolve => window.setTimeout(resolve, 220));
+        if (sequence === this.protein_poof_sequence) {
+            this.protein_poof.classList.remove("is-fading", "is-visible");
+        }
+    }
+
+    hideProteinItem() {
+        this.protein_poof_sequence++;
+        this.protein_item.classList.remove("is-visible");
+        this.protein_poof.classList.remove("is-fading", "is-visible");
+    }
+
+    revealContinueButton(button) {
+        button.hidden = false;
+        button.focus({preventScroll: true});
+        button.scrollIntoView({behavior: "smooth", block: "center", inline: "nearest"});
     }
 
     update_score(score) {
@@ -364,11 +645,16 @@ class Game {
 }
 
 
-// Initialize character
+// Initialize the selected guide; scores always begin at the shared baseline.
+const selectedGuide = window.GUIDE_SELECTION.getSelectedCharacter();
+const characterSprite = document.getElementById("character");
+characterSprite.style.setProperty("--idle-scale", selectedGuide.idleSprite.scale);
+characterSprite.style.setProperty("--idle-left", selectedGuide.idleSprite.left);
+characterSprite.style.setProperty("--idle-top", selectedGuide.idleSprite.top);
 const character = new Character(
-    "Hero",
-    99.54,
-    "assets/Hero"
+    selectedGuide.name,
+    window.GUIDE_SELECTION.defaultScore,
+    selectedGuide.imagePath
 );
 
 

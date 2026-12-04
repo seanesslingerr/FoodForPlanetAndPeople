@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Select your guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/select-your-guide.css">
+  <script src="js/theme.js"></script>
+  <script src="js/character-selection.js"></script>
+</head>
+<body>
+  <main class="guide-main guide-selection">
+    <header class="guide-header">
+      <p class="step">Your journey starts here</p>
+      <h1>Select your guide</h1>
+      <p class="lede">Choose a character to guide you through the game. Your guide will stay with you as you explore how food choices affect the planet.</p>
+    </header>
+
+    <div class="guide-cards" role="group" aria-label="Choose your guide">
+      <button class="guide-card" type="button" data-guide="h" aria-pressed="false">
+        <img src="assets/player_cards/h-normal.png" alt="">
+        <span>Hero</span>
+      </button>
+      <button class="guide-card" type="button" data-guide="p" aria-pressed="false">
+        <img src="assets/player_cards/p-normal.png" alt="">
+        <span>Pirate</span>
+      </button>
+      <button class="guide-card" type="button" data-guide="w" aria-pressed="false">
+        <img src="assets/player_cards/w-normal.png" alt="">
+        <span>Witch</span>
+      </button>
+      <button class="guide-card" type="button" data-guide="r" aria-pressed="false">
+        <img src="assets/player_cards/r-normal.png" alt="">
+        <span>Robber</span>
+      </button>
+    </div>
+
+    <p class="guide-selection-hint" id="guideSelectionHint" aria-live="polite">Select a guide to continue. Select them again to deselect.</p>
+    <div class="actions guide-selection-actions">
+      <button class="primary" id="followGuide" type="button" disabled>Follow my guide</button>
+      <a class="ghost button-link" href="index.html">Back</a>
+    </div>
+  </main>
+
+  <script src="js/select-your-guide.js"></script>
+</body>
+</html>
