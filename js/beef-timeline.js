@@ -40,6 +40,8 @@
         [23, 24, 25],
         [26, 27, 28]
     ];
+    const protectedDialogueLines = new Set([20, 26]);
+    const protectedLineHoldMs = 800;
     const steakProps = [
         {file: "timeline/item/steak.png", left: "26%", bottom: "47%", size: "24cqw"},
         {file: "timeline/item/steak.png", left: "50%", bottom: "47%", size: "24cqw", delay: 180}
@@ -118,6 +120,7 @@
     let sceneIndex = 0;
     let lineIndex = 0;
     let busy = false;
+    let advanceAllowedAt = 0;
     let walkTimer = null;
     let activeTruck = null;
     let cowFramesReady = null;
@@ -489,6 +492,9 @@
         await setImage(dialogue, file, `Dialogue, line ${line}`);
         dialogue.hidden = false;
         status.textContent = `Scene ${sceneIndex + 1}, line ${line}`;
+        advanceAllowedAt = protectedDialogueLines.has(line)
+            ? performance.now() + protectedLineHoldMs
+            : 0;
         if (timelinePropsByLine[line] && !keepSteaks) {
             await delay(600);
             await showTimelineProps(line);
@@ -947,7 +953,7 @@
     }
 
     async function advance() {
-        if (busy || sceneIndex >= sceneLines.length) {
+        if (busy || sceneIndex >= sceneLines.length || performance.now() < advanceAllowedAt) {
             return;
         }
         busy = true;
