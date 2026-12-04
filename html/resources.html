@@ -1,0 +1,580 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resources | Food for Planet and People</title>
+
+    <!-- Website fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <!-- Existing website styling -->
+    <link rel="stylesheet" href="../styles.css">
+    <script src="../js/theme.js"></script>
+
+    <style>
+        /* Resources page theme */
+
+        .resources-page {
+            --res-bg: var(--bg, #EEF3EC);
+            --res-surface: var(--surface, #FFFFFF);
+            --res-ink: var(--ink, #13261B);
+            --res-muted: var(--muted, #56675C);
+            --res-border: var(--line, #D2DCD3);
+            --res-shadow: var(--shadow, #13261B);
+            --res-sun: var(--sun, #F5B700);
+            --res-planet: var(--planet, #0D8577);
+
+            min-height: 100vh;
+            color: var(--res-ink);
+            font-family: "Figtree", sans-serif;
+        }
+
+        .resources-page *,
+        .resources-page *::before,
+        .resources-page *::after {
+            box-sizing: border-box;
+        }
+
+        /* Top navigation */
+
+        .resources-nav {
+            background: var(--res-surface);
+            border-bottom: 2px solid var(--res-ink);
+            padding: 18px 28px;
+        }
+
+        .resources-nav-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .resources-brand {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-weight: 800;
+            font-size: 19px;
+            color: var(--res-ink);
+            text-decoration: none;
+        }
+
+        .resources-nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 20px;
+        }
+
+        .resources-nav-links a {
+            font-family: "Figtree", sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--res-ink);
+            text-decoration: none;
+            padding: 8px 0;
+            border-bottom: 3px solid transparent;
+        }
+
+        .resources-nav-links a:hover,
+        .resources-nav-links a[aria-current="page"] {
+            border-bottom-color: var(--res-planet);
+        }
+
+        /* Main layout */
+
+        .resources-main {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 56px 24px 90px;
+        }
+
+        .resources-kicker {
+            display: inline-block;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            background: var(--res-ink);
+            color: var(--res-bg);
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 20px;
+        }
+
+        .resources-header {
+            margin-bottom: 46px;
+        }
+
+        .resources-header h1 {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: clamp(42px, 7vw, 76px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.035em;
+            margin: 0 0 22px;
+            max-width: 15ch;
+        }
+
+        .resources-header h1 span {
+            color: var(--res-planet);
+        }
+
+        .resources-header p {
+            font-size: 18px;
+            color: var(--res-muted);
+            max-width: 650px;
+            line-height: 1.7;
+        }
+
+        /* Resource sections */
+
+        .resources-section {
+            margin-bottom: 42px;
+        }
+
+        .resources-section h2 {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: clamp(26px, 4vw, 34px);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .section-intro {
+            color: var(--res-muted);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .resource-card {
+            background: var(--res-surface);
+            border: 2px solid var(--res-ink);
+            border-radius: 18px;
+            padding: 24px 26px;
+            margin-bottom: 14px;
+            box-shadow: 4px 4px 0 var(--res-shadow);
+        }
+
+        .resource-card h3 {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            margin: 0 0 8px;
+        }
+
+        .resource-card p {
+            color: var(--res-muted);
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0 0 14px;
+        }
+
+        .resource-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--res-planet);
+            font-weight: 800;
+            font-size: 14px;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .resource-link:hover {
+            color: var(--res-ink);
+        }
+
+        /* Get involved */
+
+        .get-involved {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid var(--res-border);
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 24px;
+        }
+
+        .action-card {
+            background: var(--res-surface);
+            border: 2px solid var(--res-ink);
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 4px 4px 0 var(--res-shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .action-number {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--res-planet);
+            margin-bottom: 14px;
+        }
+
+        .action-card h3 {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 0 12px;
+        }
+
+        .action-card p {
+            color: var(--res-muted);
+            font-size: 15px;
+            line-height: 1.6;
+            flex: 1;
+            margin-bottom: 20px;
+        }
+
+        /* Buttons */
+
+        .resource-button {
+            display: inline-block;
+            background: var(--res-sun);
+            color: #13261B;
+            border: 2px solid var(--res-ink);
+            border-radius: 14px;
+            padding: 12px 18px;
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            text-decoration: none;
+            text-align: center;
+            box-shadow: 4px 4px 0 var(--res-shadow);
+            transition: transform .1s, box-shadow .1s;
+        }
+
+        .resource-button:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--res-shadow);
+        }
+
+        .resource-button:focus-visible {
+            outline: 3px solid var(--res-planet);
+            outline-offset: 4px;
+        }
+
+        /* Closing section */
+
+        .resources-ending {
+            background: var(--res-sun);
+            color: #13261B;
+            border: 2px solid var(--res-ink);
+            border-radius: 20px;
+            padding: 42px 30px;
+            text-align: center;
+            box-shadow: 5px 5px 0 var(--res-shadow);
+            margin-top: 55px;
+        }
+
+        .resources-ending h2 {
+            font-family: "Bricolage Grotesque", sans-serif;
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 800;
+            margin: 0 0 16px;
+        }
+
+        .resources-ending p {
+            max-width: 570px;
+            margin: 0 auto 25px;
+            font-size: 16px;
+        }
+
+        .resources-ending .resource-button {
+            background: #FFFFFF;
+        }
+
+        /* Mobile layout */
+
+        @media (max-width: 700px) {
+            .resources-nav {
+                padding: 16px;
+            }
+
+            .resources-nav-inner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .resources-nav-links {
+                gap: 8px 14px;
+            }
+
+            .resources-main {
+                padding: 35px 18px 65px;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .resource-card,
+            .action-card {
+                padding: 20px;
+            }
+
+            .resources-ending {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body class="resources-page">
+
+    <!-- Navigation -->
+    <nav class="resources-nav" aria-label="Main navigation">
+        <div class="resources-nav-inner">
+
+            <a class="resources-brand" href="../index.html">
+                Food for Planet and People
+            </a>
+
+            <div class="resources-nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../select-your-guide.html">Choose Your Guide</a>
+                <a href="protein-information.html">Explore Protein</a>
+                <a href="protein-ranking-game.html">Protein Game</a>
+                <a href="resources.html" aria-current="page">Resources</a>
+            </div>
+
+        </div>
+    </nav>
+
+    <main class="resources-main">
+
+        <!-- Introduction -->
+        <header class="resources-header">
+            <span class="resources-kicker">KEEP EXPLORING</span>
+
+            <h1>Resources &amp; <span>Further Reading.</span></h1>
+
+            <p>
+                The food choices we make affect both our health
+                and the planet. Explore the research behind
+                our protein comparisons, discover useful data,
+                and find ways to make a difference.
+            </p>
+        </header>
+
+        <!-- Environmental research -->
+        <section class="resources-section">
+            <h2>Environmental Impact</h2>
+            <p class="section-intro">
+                Research exploring greenhouse gas emissions, land use,
+                and the environmental impacts of food production.
+            </p>
+
+            <article class="resource-card">
+                <h3>Environmental Impacts of Food Production</h3>
+                <p>
+                    Our World in Data examines how different foods
+                    affect the environment, including emissions,
+                    land use, and water use.
+                </p>
+                <a class="resource-link"
+                   href="https://ourworldindata.org/environmental-impacts-of-food"
+                   target="_blank" rel="noopener noreferrer">
+                    Explore the research →
+                </a>
+            </article>
+
+            <article class="resource-card">
+                <h3>Poore &amp; Nemecek (2018)</h3>
+                <p>
+                    Reducing Food's Environmental Impacts Through
+                    Producers and Consumers. A large-scale analysis
+                    of environmental impacts across food production.
+                </p>
+                <a class="resource-link"
+                   href="https://doi.org/10.1126/science.aaq0216"
+                   target="_blank" rel="noopener noreferrer">
+                    Read the study →
+                </a>
+            </article>
+        </section>
+
+        <!-- Nutrition -->
+        <section class="resources-section">
+            <h2>Nutrition &amp; Human Health</h2>
+            <p class="section-intro">
+                Learn about protein sources, nutritional needs,
+                and the role of different foods in a balanced diet.
+            </p>
+
+            <article class="resource-card">
+                <h3>USDA MyPlate — Protein Foods</h3>
+                <p>
+                    Information about different protein foods,
+                    recommended eating patterns, and ways to
+                    incorporate variety into your diet.
+                </p>
+                <a class="resource-link"
+                   href="https://www.myplate.gov/eat-healthy/protein-foods"
+                   target="_blank" rel="noopener noreferrer">
+                    Explore protein guidance →
+                </a>
+            </article>
+
+            <article class="resource-card">
+                <h3>NIH Office of Dietary Supplements</h3>
+                <p>
+                    Evidence-based information on vitamins,
+                    minerals, and other nutrients relevant
+                    to dietary choices.
+                </p>
+                <a class="resource-link"
+                   href="https://ods.od.nih.gov/"
+                   target="_blank" rel="noopener noreferrer">
+                    Explore nutrition resources →
+                </a>
+            </article>
+        </section>
+
+        <!-- Data -->
+        <section class="resources-section">
+            <h2>Explore the Data</h2>
+            <p class="section-intro">
+                See the data behind comparisons of protein
+                sources and their environmental footprints.
+            </p>
+
+            <article class="resource-card">
+                <h3>Greenhouse Gas Emissions per 100g of Protein</h3>
+                <p>
+                    Compare emissions from different foods
+                    when standardized by their protein content.
+                </p>
+                <a class="resource-link"
+                   href="https://ourworldindata.org/grapher/ghg-per-protein-poore"
+                   target="_blank" rel="noopener noreferrer">
+                    View the dataset →
+                </a>
+            </article>
+
+            <article class="resource-card">
+                <h3>Food Environmental Impact Data Explorer</h3>
+                <p>
+                    An interactive tool for comparing environmental
+                    impacts across food products and measurement units.
+                </p>
+                <a class="resource-link"
+                   href="https://ourworldindata.org/explorers/food-footprints"
+                   target="_blank" rel="noopener noreferrer">
+                    Explore the data →
+                </a>
+            </article>
+        </section>
+
+        <!-- Ways to get involved -->
+        <section class="resources-section get-involved">
+            <h2>Ways to Get Involved</h2>
+
+            <p class="section-intro">
+                Learning about sustainable food is a starting point.
+                Here are a few practical ways to put that knowledge
+                into action, whether at home or in your community.
+            </p>
+
+            <div class="action-grid">
+
+                <article class="action-card">
+                    <span class="action-number">01 / FOOD CHOICES</span>
+                    <h3>Explore More Sustainable Meals</h3>
+                    <p>
+                        Discover ways to diversify your protein
+                        sources and make more informed decisions
+                        about the foods you eat.
+                    </p>
+                    <a class="resource-button"
+                       href="https://foodprint.org/how-to-take-action/"
+                       target="_blank" rel="noopener noreferrer">
+                        Explore FoodPrint →
+                    </a>
+                </article>
+
+                <article class="action-card">
+                    <span class="action-number">02 / COMMUNITY</span>
+                    <h3>Support Local Food Systems</h3>
+                    <p>
+                        Find farmers markets, community-supported
+                        agriculture programs, and local producers
+                        through the USDA's food directories.
+                    </p>
+                    <a class="resource-button"
+                       href="https://www.ams.usda.gov/services/local-regional/food-directories"
+                       target="_blank" rel="noopener noreferrer">
+                        Find Local Food →
+                    </a>
+                </article>
+
+                <article class="action-card">
+                    <span class="action-number">03 / FOOD WASTE</span>
+                    <h3>Reduce Food Waste</h3>
+                    <p>
+                        Learn how to plan meals, store ingredients,
+                        and use leftovers to reduce the amount
+                        of food wasted at home.
+                    </p>
+                    <a class="resource-button"
+                       href="https://www.epa.gov/recycle/preventing-wasted-food-home"
+                       target="_blank" rel="noopener noreferrer">
+                        EPA Food Waste Tips →
+                    </a>
+                </article>
+
+                <article class="action-card">
+                    <span class="action-number">04 / ADVOCACY</span>
+                    <h3>Advocate for Better Food Systems</h3>
+                    <p>
+                        Explore ways to support a more
+                        sustainable and equitable food system
+                        through community involvement,
+                        education, and advocacy.
+                    </p>
+                    <a class="resource-button"
+                       href="https://foodprint.org/how-to-take-action/"
+                       target="_blank" rel="noopener noreferrer">
+                        Ways to Take Action →
+                    </a>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- End of journey -->
+        <footer class="resources-ending">
+            <h2>Small Choices. Bigger Impact.</h2>
+
+            <p>
+                A more sustainable food system doesn't depend
+                on everyone making the same choices.
+                It starts with understanding our options
+                and making informed decisions.
+            </p>
+
+            <a class="resource-button" href="../index.html">
+                Return to Beginning →
+            </a>
+        </footer>
+
+    </main>
+
+</body>
+</html>
