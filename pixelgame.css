@@ -141,3 +141,59 @@ body {
     width: 65%;
     cursor: pointer;
 }
+
+
+
+/* Resources section beneath the game */
+
+.game-resources {
+    width: 100%;
+    max-width: 900px;
+    margin: 40px auto 30px;
+    padding: 30px 28px;
+
+    background: var(--surface);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 20px;
+    box-shadow: 5px 5px 0 var(--shadow);
+
+    text-align: center;
+    font-family: var(--body);
+}
+
+.game-resources h2 {
+    font-family: var(--display);
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0 0 14px;
+}
+
+.game-resources p {
+    font-family: var(--body);
+    font-size: 17px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 580px;
+    margin: 0 auto 24px;
+}
+
+.game-resources .resources-link {
+    position: static;
+    display: inline-block;
+    width: auto;
+    margin: 0;
+    text-decoration: none;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .game-resources {
+        padding: 24px 18px;
+        margin-top: 30px;
+    }
+}

@@ -502,6 +502,7 @@ class Game {
             const continueButton = this.createContinueButton();
             this.appendContinueButton(continueButton);
             this.revealContinueButton(continueButton);
+
         }
     }
 
@@ -532,12 +533,16 @@ class Game {
         });
 
         const continueButton = this.createContinueButton();
+
         continueButton.hidden = true;
+
         this.appendContinueButton(continueButton);
+
         window.setTimeout(() => {
             if (continueButton.isConnected) {
                 this.revealContinueButton(continueButton);
             }
+
         }, 2000);
     }
 
@@ -551,6 +556,7 @@ class Game {
         });
         return button;
     }
+
 
     appendContinueButton(button) {
         const parent = this.screen.parentElement;
